@@ -1,0 +1,100 @@
+import type { OverlayPosition, OverlaySettings } from '../types/studio.ts';
+
+function getAnchorCoords(
+  position: OverlayPosition,
+  width: number,
+  height: number,
+  margin: number,
+): { x: number; y: number; align: CanvasTextAlign; baseline: CanvasTextBaseline } {
+  switch (position) {
+    case 'top-left':
+      return { x: margin, y: margin, align: 'left', baseline: 'top' };
+    case 'top-right':
+      return { x: width - margin, y: margin, align: 'right', baseline: 'top' };
+    case 'bottom-left':
+      return { x: margin, y: height - margin, align: 'left', baseline: 'bottom' };
+    case 'bottom-right':
+      return { x: width - margin, y: height - margin, align: 'right', baseline: 'bottom' };
+  }
+}
+
+export async function loadOverlayImage(src: string | null): Promise<HTMLImageElement | null> {
+  if (!src) return null;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+export function drawOverlayOnCanvas(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  overlay: OverlaySettings,
+  logoImg: HTMLImageElement | null,
+  theme: 'light' | 'dark',
+): void {
+  const margin = Math.round(Math.min(width, height) * 0.045);
+
+  if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+    const maxDim = Math.round(Math.min(width, height) * 0.11);
+    const ratio = logoImg.naturalWidth / logoImg.naturalHeight;
+    const drawW = ratio >= 1 ? maxDim : maxDim * ratio;
+    const drawH = ratio >= 1 ? maxDim / ratio : maxDim;
+    const anchor = getAnchorCoords(overlay.logoPosition, width, height, margin);
+    const drawX = anchor.align === 'right' ? anchor.x - drawW : anchor.x;
+    const drawY = anchor.baseline === 'bottom' ? anchor.y - drawH : anchor.y;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.1, Math.min(1, overlay.logoOpacity));
+    ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
+    ctx.restore();
+  }
+
+  const hasTitle = overlay.titleText.trim().length > 0;
+  const hasSubtitle = overlay.subtitleText.trim().length > 0;
+  if (!hasTitle && !hasSubtitle) return;
+
+  const anchor = getAnchorCoords(overlay.textPosition, width, height, margin);
+  const titleSize = Math.round(Math.min(width, height) * 0.036);
+  const subSize = Math.round(Math.min(width, height) * 0.02);
+  const textColor = theme === 'dark' ? '#F2F0EA' : '#171614';
+  const subColor = theme === 'dark' ? 'rgba(242, 240, 234, 0.78)' : 'rgba(23, 22, 20, 0.72)';
+
+  ctx.save();
+  ctx.textAlign = anchor.align;
+  ctx.textBaseline = anchor.baseline;
+
+  if (anchor.baseline === 'bottom') {
+    let cursorY = anchor.y;
+    if (hasSubtitle) {
+      ctx.font = `500 ${subSize}px "Instrument Sans", sans-serif`;
+      ctx.fillStyle = subColor;
+      ctx.fillText(overlay.subtitleText.trim(), anchor.x, cursorY);
+      cursorY -= subSize * 1.45;
+    }
+    if (hasTitle) {
+      ctx.font = `600 ${titleSize}px "Instrument Sans", sans-serif`;
+      ctx.fillStyle = textColor;
+      ctx.fillText(overlay.titleText.trim(), anchor.x, cursorY);
+    }
+  } else {
+    let cursorY = anchor.y;
+    if (hasTitle) {
+      ctx.font = `600 ${titleSize}px "Instrument Sans", sans-serif`;
+      ctx.fillStyle = textColor;
+      ctx.fillText(overlay.titleText.trim(), anchor.x, cursorY);
+      cursorY += titleSize * 1.25;
+    }
+    if (hasSubtitle) {
+      ctx.font = `500 ${subSize}px "Instrument Sans", sans-serif`;
+      ctx.fillStyle = subColor;
+      ctx.fillText(overlay.subtitleText.trim(), anchor.x, cursorY);
+    }
+  }
+
+  ctx.restore();
+}
