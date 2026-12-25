@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -87,8 +87,8 @@ export function CameraRig({ interactive = true }: CameraRigProps) {
     }
   }, [camera, cameraState.animatePath, cameraState.fov]);
 
-  useEffect(() => {
-    return registerFrameStepper((timeSec) => {
+  const applyPathAtTime = useCallback(
+    (timeSec: number) => {
       if (!cameraState.animatePath || !cameraState.start || !cameraState.end) return;
       const progress = getNormalizedProgress(timeSec, playbackClock.durationSec);
       const kf = interpolateCameraKeyframe(
@@ -110,33 +110,18 @@ export function CameraRig({ interactive = true }: CameraRigProps) {
       } else {
         camera.lookAt(kf.target[0], kf.target[1], kf.target[2]);
       }
+    },
+    [camera, cameraState.animatePath, cameraState.start, cameraState.end, cameraState.easing],
+  );
+
+  useEffect(() => {
+    return registerFrameStepper((timeSec) => {
+      applyPathAtTime(timeSec);
     });
-  }, [camera, cameraState.animatePath, cameraState.start, cameraState.end, cameraState.easing]);
+  }, [applyPathAtTime]);
 
   useFrame(() => {
-    if (!cameraState.animatePath || !cameraState.start || !cameraState.end) {
-      return;
-    }
-    const progress = getNormalizedProgress(playbackClock.timeSec, playbackClock.durationSec);
-    const kf = interpolateCameraKeyframe(
-      cameraState.start,
-      cameraState.end,
-      progress,
-      cameraState.easing,
-    );
-    camera.position.set(kf.position[0], kf.position[1], kf.position[2]);
-    const persp = camera as THREE.PerspectiveCamera;
-    if (typeof persp.fov === 'number' && Math.abs(persp.fov - kf.fov) > 0.01) {
-      persp.fov = kf.fov;
-      persp.updateProjectionMatrix();
-    }
-    const ctrl = controlsRef.current;
-    if (ctrl) {
-      ctrl.target.set(kf.target[0], kf.target[1], kf.target[2]);
-      ctrl.update();
-    } else {
-      camera.lookAt(kf.target[0], kf.target[1], kf.target[2]);
-    }
+    applyPathAtTime(playbackClock.timeSec);
   });
 
   if (!interactive) return null;
