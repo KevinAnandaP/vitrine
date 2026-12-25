@@ -122,7 +122,7 @@ export function GuideSection({ onOpenStudio }: GuideSectionProps) {
       className="scroll-mt-20 border-t border-[var(--border-subtle)] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl" data-gsap-reveal>
           <h2 className="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-tight text-[var(--ink-primary)]">
             How to build your first showcase
           </h2>
@@ -135,6 +135,7 @@ export function GuideSection({ onOpenStudio }: GuideSectionProps) {
 
         <nav
           aria-label="Guide steps"
+          data-gsap-reveal
           className="mt-8 flex flex-wrap gap-1.5 border-b border-[var(--border-subtle)] pb-6"
         >
           {GUIDE_STEPS.map((step) => (
@@ -149,55 +150,74 @@ export function GuideSection({ onOpenStudio }: GuideSectionProps) {
           ))}
         </nav>
 
-        <ol className="divide-y divide-[var(--border-subtle)]">
-          {GUIDE_STEPS.map((step) => (
-            <li
-              key={step.number}
-              id={step.anchor}
-              className="grid scroll-mt-24 gap-4 py-8 lg:grid-cols-12 lg:gap-8"
-            >
-              <div className="lg:col-span-4">
-                <span className="font-mono-num text-xs font-medium text-[var(--accent)]">
-                  Step {step.number}
-                </span>
-                <h3 className="mt-1 text-lg font-semibold tracking-tight text-[var(--ink-primary)]">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  {step.summary}
-                </p>
-                {step.toolId && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenStudio(step.toolId)}
-                    className="mt-4 inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)] sm:min-h-9"
-                  >
-                    Open {step.toolId === 'audio' ? 'Audio' : step.toolLabel} in Studio
-                  </button>
-                )}
-              </div>
+        <div className="relative" data-guide-spine-wrapper>
+          {/* Scroll-driven vertical progress rail */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 bottom-4 left-0 hidden w-px bg-[var(--border-subtle)] lg:block"
+          >
+            <div
+              data-guide-spine-fill
+              className="h-full w-full origin-top bg-[var(--accent)]"
+            />
+          </div>
 
-              <div className="space-y-3 lg:col-span-8">
-                <ul className="space-y-2 text-sm leading-relaxed text-[var(--ink-primary)]">
-                  {step.actions.map((action, idx) => (
-                    <li key={idx} className="flex gap-3">
-                      <span
-                        className="font-mono-num mt-0.5 shrink-0 text-xs text-[var(--ink-secondary)]"
-                        aria-hidden="true"
-                      >
-                        {idx + 1}.
-                      </span>
-                      <span>{action}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-                  Tip: {step.tip}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
+          <ol className="divide-y divide-[var(--border-subtle)] lg:pl-8">
+            {GUIDE_STEPS.map((step) => (
+              <li
+                key={step.number}
+                id={step.anchor}
+                data-gsap-reveal
+                className="relative grid scroll-mt-24 gap-4 py-8 lg:grid-cols-12 lg:gap-8"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute top-10 -left-[35px] hidden h-2 w-2 rounded-full border border-[var(--accent)] bg-[var(--bg-canvas)] lg:block"
+                />
+
+                <div className="lg:col-span-4">
+                  <span className="font-mono-num text-xs font-medium text-[var(--accent)]">
+                    Step {step.number}
+                  </span>
+                  <h3 className="mt-1 text-lg font-semibold tracking-tight text-[var(--ink-primary)]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    {step.summary}
+                  </p>
+                  {step.toolId && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenStudio(step.toolId)}
+                      className="mt-4 inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)] sm:min-h-9"
+                    >
+                      Open {step.toolId === 'audio' ? 'Audio' : step.toolLabel} in Studio
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-3 lg:col-span-8">
+                  <ul className="space-y-2 text-sm leading-relaxed text-[var(--ink-primary)]">
+                    {step.actions.map((action, idx) => (
+                      <li key={idx} className="flex gap-3">
+                        <span
+                          className="font-mono-num mt-0.5 shrink-0 text-xs text-[var(--ink-secondary)]"
+                          aria-hidden="true"
+                        >
+                          {idx + 1}.
+                        </span>
+                        <span>{action}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    Tip: {step.tip}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
