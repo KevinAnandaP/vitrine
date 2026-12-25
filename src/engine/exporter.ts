@@ -25,9 +25,9 @@ export interface ExportResult {
 interface ExportOptions {
   config: ExportConfig;
   aspectRatio: AspectRatioId;
+  backgroundColor: string;
   transparentBg: boolean;
   overlay: OverlaySettings;
-  theme: 'light' | 'dark';
   audioEnvelope?: number[];
   signal: AbortSignal;
   onProgress: (progress: ExportProgress) => void;
@@ -141,7 +141,7 @@ async function exportWithWebM(
 
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(sourceCanvas, 0, 0, width, height);
-      drawOverlayOnCanvas(ctx, width, height, options.overlay, logoImg, options.theme);
+      drawOverlayOnCanvas(ctx, width, height, options.overlay, logoImg, options.backgroundColor);
       track.requestFrame?.();
 
       options.onProgress({
@@ -289,7 +289,7 @@ export async function exportShowcaseVideo(options: ExportOptions): Promise<Expor
 
         ctx.clearRect(0, 0, width, height);
         ctx.drawImage(gl.domElement, 0, 0, width, height);
-        drawOverlayOnCanvas(ctx, width, height, options.overlay, logoImg, options.theme);
+        drawOverlayOnCanvas(ctx, width, height, options.overlay, logoImg, options.backgroundColor);
 
         const videoFrame = new VideoFrame(compositeCanvas, {
           timestamp: frame * frameDurationUs,

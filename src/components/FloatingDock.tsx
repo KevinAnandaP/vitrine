@@ -3,10 +3,12 @@ import { playbackClock, setClockTime, subscribeClock } from '../engine/clock.ts'
 import { useStudioStore } from '../store/useStudioStore.ts';
 import type { ToolId } from '../types/studio.ts';
 import {
+  AudioIcon,
   CameraIcon,
   FrameIcon,
   LayoutIcon,
   LightIcon,
+  OverlayIcon,
   PauseIcon,
   PlayIcon,
   SlidesIcon,
@@ -24,6 +26,8 @@ const DEFAULT_TOOLS: DockToolDef[] = [
   { id: 'frame', label: 'Frame', icon: <FrameIcon /> },
   { id: 'light', label: 'Light', icon: <LightIcon /> },
   { id: 'camera', label: 'Camera', icon: <CameraIcon /> },
+  { id: 'audio', label: 'Audio', icon: <AudioIcon /> },
+  { id: 'overlay', label: 'Text', icon: <OverlayIcon /> },
 ];
 
 function formatTimecode(sec: number): string {
@@ -55,7 +59,7 @@ export function FloatingDock({ tools = DEFAULT_TOOLS }: FloatingDockProps) {
       aria-label="Studio controls"
       className="fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-4"
     >
-      <div className="vitrine-dock-glass flex w-full max-w-2xl flex-col gap-2 rounded-[var(--radius-panel)] border border-[var(--border-subtle)] px-2.5 py-2 shadow-[var(--shadow-float)] sm:w-auto sm:flex-row sm:items-center sm:gap-3 sm:px-3">
+      <div className="vitrine-dock-glass flex w-full max-w-4xl flex-col gap-2 rounded-[var(--radius-panel)] border border-[var(--border-subtle)] px-2.5 py-2 shadow-[var(--shadow-float)] sm:w-auto sm:flex-row sm:items-center sm:gap-3 sm:px-3">
         {/* Playback row */}
         <div className="flex items-center gap-2">
           <button

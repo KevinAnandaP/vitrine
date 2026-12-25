@@ -7,6 +7,7 @@ import { LayoutPanel } from './panels/LayoutPanel.tsx';
 import { FramePanel } from './panels/FramePanel.tsx';
 import { LightingPanel } from './panels/LightingPanel.tsx';
 import { CameraPanel } from './panels/CameraPanel.tsx';
+import { OverlayPanel } from './panels/OverlayPanel.tsx';
 
 const PANEL_TITLES: Record<ToolId, string> = {
   slides: 'Slides',
@@ -55,6 +56,9 @@ export function PopoverHost({ extraPanels }: PopoverHostProps) {
       break;
     case 'camera':
       content = <CameraPanel />;
+      break;
+    case 'overlay':
+      content = <OverlayPanel />;
       break;
     default:
       content = extraPanels?.[activeTool] ?? null;

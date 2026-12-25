@@ -29,13 +29,23 @@ export async function loadOverlayImage(src: string | null): Promise<HTMLImageEle
   });
 }
 
+export function isDarkHexColor(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.52;
+}
+
 export function drawOverlayOnCanvas(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   overlay: OverlaySettings,
   logoImg: HTMLImageElement | null,
-  theme: 'light' | 'dark',
+  backgroundColor: string,
 ): void {
   const margin = Math.round(Math.min(width, height) * 0.045);
 
@@ -61,8 +71,9 @@ export function drawOverlayOnCanvas(
   const anchor = getAnchorCoords(overlay.textPosition, width, height, margin);
   const titleSize = Math.round(Math.min(width, height) * 0.036);
   const subSize = Math.round(Math.min(width, height) * 0.02);
-  const textColor = theme === 'dark' ? '#F2F0EA' : '#171614';
-  const subColor = theme === 'dark' ? 'rgba(242, 240, 234, 0.78)' : 'rgba(23, 22, 20, 0.72)';
+  const darkBg = isDarkHexColor(backgroundColor);
+  const textColor = darkBg ? '#F2F0EA' : '#171614';
+  const subColor = darkBg ? 'rgba(242, 240, 234, 0.8)' : 'rgba(23, 22, 20, 0.76)';
 
   ctx.save();
   ctx.textAlign = anchor.align;
