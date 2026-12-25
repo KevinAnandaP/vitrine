@@ -1,6 +1,7 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import * as THREE from 'three';
 import { getExportDimensions, type AspectRatioId, type ExportConfig, type OverlaySettings } from '../types/studio.ts';
+import { sampleAudioEnvelope } from './audioAnalyzer.ts';
 import { playbackClock, notifyClock } from './clock.ts';
 import { drawOverlayOnCanvas, loadOverlayImage } from './overlayCompositor.ts';
 import { getExportRenderer, stepAndRenderFrame } from '../scene/exportBridge.ts';
@@ -75,8 +76,7 @@ function createAbortError(): Error {
 
 function sampleEnvelope(envelope: number[] | undefined, progress: number): number {
   if (!envelope || envelope.length === 0) return 0;
-  const idx = Math.min(envelope.length - 1, Math.max(0, Math.floor(progress * envelope.length)));
-  return envelope[idx] ?? 0;
+  return sampleAudioEnvelope(envelope, progress);
 }
 
 async function yieldToUi(): Promise<void> {
@@ -114,10 +114,16 @@ async function exportWithWebM(
     throw new Error('Could not initialize video stream for WebM recording.');
   }
   const chunks: BlobPart[] = [];
-  const recorder = new MediaRecorder(stream, {
-    mimeType,
-    videoBitsPerSecond: computeBitrate(width, height, options.config.fps),
-  });
+  let recorder: MediaRecorder;
+  try {
+    recorder = new MediaRecorder(stream, {
+      mimeType,
+      videoBitsPerSecond: computeBitrate(width, height, options.config.fps),
+    });
+  } catch (err) {
+    stream.getTracks().forEach((t) => t.stop());
+    throw err instanceof Error ? err : new Error('Could not initialize MediaRecorder.');
+  }
 
   const stopped = new Promise<void>((resolve, reject) => {
     recorder.ondataavailable = (e) => {
@@ -127,10 +133,12 @@ async function exportWithWebM(
     recorder.onstop = () => resolve();
   });
 
-  recorder.start();
   const frameDurationMs = 1000 / options.config.fps;
+  let started = false;
 
   try {
+    recorder.start();
+    started = true;
     for (let frame = 0; frame < totalFrames; frame += 1) {
       if (options.signal.aborted) {
         throw createAbortError();
@@ -162,7 +170,9 @@ async function exportWithWebM(
     if (recorder.state !== 'inactive') {
       recorder.stop();
     }
-    await stopped;
+    if (started) {
+      await stopped;
+    }
     stream.getTracks().forEach((t) => t.stop());
   }
 
@@ -264,15 +274,15 @@ export async function exportShowcaseVideo(options: ExportOptions): Promise<Expor
       },
     });
 
-    encoder.configure({
-      codec: h264Codec,
-      width,
-      height,
-      bitrate,
-      framerate: fps,
-    });
-
     try {
+      encoder.configure({
+        codec: h264Codec,
+        width,
+        height,
+        bitrate,
+        framerate: fps,
+      });
+
       const frameDurationUs = Math.round(1_000_000 / fps);
 
       for (let frame = 0; frame < totalFrames; frame += 1) {

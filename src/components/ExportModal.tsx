@@ -164,7 +164,10 @@ export function ExportModal({ audioEnvelope }: ExportModalProps) {
               { value: '720p', label: '720p' },
               { value: '1080p', label: '1080p' },
             ]}
-            onChange={setResolution}
+            onChange={(val) => {
+              setResult(null);
+              setResolution(val);
+            }}
           />
 
           <SegmentedControl
@@ -175,7 +178,10 @@ export function ExportModal({ audioEnvelope }: ExportModalProps) {
               { value: '30', label: '30 FPS' },
               { value: '60', label: '60 FPS' },
             ]}
-            onChange={(val) => setFps(val === '60' ? 60 : 30)}
+            onChange={(val) => {
+              setResult(null);
+              setFps(val === '60' ? 60 : 30);
+            }}
           />
 
           <SegmentedControl
@@ -186,7 +192,10 @@ export function ExportModal({ audioEnvelope }: ExportModalProps) {
               { value: 'mp4', label: 'MP4 (H.264)' },
               { value: 'webm', label: 'WebM (VP9/VP8)' },
             ]}
-            onChange={(val) => setFormat(val)}
+            onChange={(val) => {
+              setResult(null);
+              setFormat(val);
+            }}
           />
 
           {stage.transparentBg && (

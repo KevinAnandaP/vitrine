@@ -26,9 +26,11 @@ interface PopoverHostProps {
 export function PopoverHost({ extraPanels }: PopoverHostProps) {
   const activeTool = useStudioStore((s) => s.activeTool);
   const setActiveTool = useStudioStore((s) => s.setActiveTool);
+  const exportModalOpen = useStudioStore((s) => s.exportModalOpen);
+  const shareModalOpen = useStudioStore((s) => s.shareModalOpen);
 
   useEffect(() => {
-    if (!activeTool) return;
+    if (!activeTool || exportModalOpen || shareModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveTool(null);
@@ -36,7 +38,7 @@ export function PopoverHost({ extraPanels }: PopoverHostProps) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeTool, setActiveTool]);
+  }, [activeTool, exportModalOpen, shareModalOpen, setActiveTool]);
 
   if (!activeTool) return null;
 
@@ -72,7 +74,7 @@ export function PopoverHost({ extraPanels }: PopoverHostProps) {
       id={`panel-${activeTool}`}
       role="tabpanel"
       aria-label={PANEL_TITLES[activeTool]}
-      className="fixed inset-x-2 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-20 max-h-[45dvh] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[var(--ink-primary)] shadow-[var(--shadow-float)] sm:inset-x-auto sm:right-4 sm:bottom-24 sm:max-h-[calc(100dvh-11rem)] sm:w-80 lg:left-1/2 lg:right-auto lg:-translate-x-1/2"
+      className="fixed inset-x-2 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-20 max-h-[45dvh] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[var(--ink-primary)] shadow-[var(--shadow-float)] sm:inset-x-auto sm:right-4 sm:bottom-24 sm:max-h-[calc(100dvh-11rem)] sm:w-80 lg:left-1/2 lg:right-auto lg:-translate-x-1/2"
     >
       <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <h2 className="text-xs font-semibold tracking-tight text-[var(--ink-primary)]">

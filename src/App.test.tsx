@@ -48,4 +48,17 @@ describe('App studio shell', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(screen.getByRole('button', { name: /switch to light mode/i })).toBeInTheDocument();
   });
+
+  it('closes modal on Escape without dismissing open popover behind it', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /layout/i }));
+    expect(screen.getByRole('tabpanel', { name: /layout/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /share/i }));
+    expect(await screen.findByRole('dialog', { name: /share/i })).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('tabpanel', { name: /layout/i })).toBeInTheDocument();
+  });
 });
