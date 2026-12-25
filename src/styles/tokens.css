@@ -112,6 +112,12 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
+.vitrine-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
 .vitrine-range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
