@@ -149,7 +149,8 @@ export function SlidesPanel() {
 
       {onlySamples && (
         <p className="text-xs text-[var(--ink-secondary)]">
-          Showing 6 procedural sample slides. Uploading your first image replaces them.
+          Showing {slides.length} procedural sample {slides.length === 1 ? 'slide' : 'slides'}.
+          Uploading your first image replaces them.
         </p>
       )}
 
@@ -173,7 +174,7 @@ export function SlidesPanel() {
             <span>
               Slides <span className="font-mono-num">({slides.length}/{MAX_SLIDES})</span>
             </span>
-            {!onlySamples && (
+            {(!onlySamples || slides.length < 6) && (
               <button
                 type="button"
                 onClick={resetToSampleSlides}

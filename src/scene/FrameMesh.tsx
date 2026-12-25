@@ -177,6 +177,8 @@ export function FrameMesh({ slide, frameStyle, frameFit, frameRadius }: FrameMes
         <planeGeometry args={[planeW, planeH]} />
         {fittedTexture ? (
           <meshStandardMaterial
+            key={`textured-${fittedTexture.uuid}`}
+            color="#ffffff"
             map={fittedTexture}
             roughness={frameStyle === 'polaroid' ? 0.52 : 0.34}
             metalness={0.02}
@@ -184,7 +186,8 @@ export function FrameMesh({ slide, frameStyle, frameFit, frameRadius }: FrameMes
           />
         ) : (
           <meshStandardMaterial
-            color={hasError ? '#a61f1f' : '#c9c6bc'}
+            key={hasError ? 'error' : 'loading'}
+            color={hasError ? '#a61f1f' : '#d8d5cc'}
             roughness={0.75}
             metalness={0}
           />
@@ -196,33 +199,34 @@ export function FrameMesh({ slide, frameStyle, frameFit, frameRadius }: FrameMes
   if (frameStyle === 'glass-slab') {
     return (
       <group>
-        {/* Artwork sandwiched between front and back physical glass faces. */}
-        {renderArtwork(0.012, false)}
-        {renderArtwork(-0.012, true)}
+        {/* Solid thin inner backing prevents bevel expansion from occluding the artwork planes. */}
+        <mesh renderOrder={0}>
+          <boxGeometry args={[spec.artW + 0.03, spec.artH + 0.03, 0.016]} />
+          <meshStandardMaterial color="#2a2926" roughness={0.45} metalness={0.35} />
+        </mesh>
+        {/* Front and rear artwork planes clear of the backing core. */}
+        <group renderOrder={1}>
+          {renderArtwork(0.015, false)}
+          {renderArtwork(-0.015, true)}
+        </group>
+        {/* Translucent outer museum glass casing */}
         <RoundedBox
           args={[spec.bodyW, spec.bodyH, spec.depth]}
-          radius={Math.min(0.09, Math.max(0.03, safeRadius))}
+          radius={Math.min(0.08, Math.max(0.03, safeRadius))}
           smoothness={4}
+          renderOrder={2}
         >
           <meshPhysicalMaterial
             color="#f7f7f4"
             roughness={0.08}
-            metalness={0.05}
+            metalness={0.04}
             transparent
-            opacity={0.26}
+            opacity={0.18}
             clearcoat={1}
             clearcoatRoughness={0.06}
             ior={1.45}
             depthWrite={false}
           />
-        </RoundedBox>
-        {/* Crisp edge trim frame for museum vitrine silhouette */}
-        <RoundedBox
-          args={[spec.artW + 0.04, spec.artH + 0.04, 0.018]}
-          radius={0.015}
-          smoothness={2}
-        >
-          <meshStandardMaterial color="#2a2926" roughness={0.4} metalness={0.35} />
         </RoundedBox>
       </group>
     );

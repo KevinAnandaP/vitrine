@@ -61,7 +61,7 @@ export function VitrineCanvas() {
       >
         <Canvas
           dpr={[1, 2]}
-          camera={{ position: [0, 0.8, 8.2], fov: 42, near: 0.1, far: 100 }}
+          camera={{ position: [0, 0.6, 10.2], fov: 42, near: 0.1, far: 100 }}
           gl={{
             antialias: true,
             alpha: true,
