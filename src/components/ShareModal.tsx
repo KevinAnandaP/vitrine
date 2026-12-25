@@ -15,6 +15,8 @@ function escapeHtmlAttr(value: string): string {
 function buildBaseUrl(embed: boolean): string {
   const url = new URL(window.location.href);
   url.hash = '';
+  url.searchParams.delete('studio');
+  url.searchParams.delete('tool');
   if (embed) {
     url.searchParams.set('embed', '1');
   } else {
