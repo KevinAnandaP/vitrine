@@ -35,7 +35,7 @@ export function TopBar({ showShare = false, showExport = false }: TopBarProps) {
           maxLength={60}
           onChange={(e) => setProjectTitle(e.target.value)}
           placeholder="Untitled Showcase"
-          className="hidden w-36 bg-transparent text-xs font-medium text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:outline-none sm:inline-block md:w-44"
+          className="hidden w-36 rounded-[var(--radius-sm)] bg-transparent px-1 py-0.5 text-xs font-medium text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] sm:inline-block md:w-44"
         />
       </div>
 
@@ -46,7 +46,7 @@ export function TopBar({ showShare = false, showExport = false }: TopBarProps) {
           title="Undo (Ctrl+Z)"
           disabled={!canUndo}
           onClick={undo}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)] disabled:opacity-35 sm:h-9 sm:w-9"
+          className="hidden h-9 w-9 items-center justify-center rounded-[var(--radius-control)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)] disabled:opacity-35 sm:inline-flex"
         >
           <UndoIcon />
         </button>
@@ -56,11 +56,11 @@ export function TopBar({ showShare = false, showExport = false }: TopBarProps) {
           title="Redo (Ctrl+Shift+Z)"
           disabled={!canRedo}
           onClick={redo}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)] disabled:opacity-35 sm:h-9 sm:w-9"
+          className="hidden h-9 w-9 items-center justify-center rounded-[var(--radius-control)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)] disabled:opacity-35 sm:inline-flex"
         >
           <RedoIcon />
         </button>
-        <span className="mx-0.5 h-5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+        <span className="mx-0.5 hidden h-5 w-px bg-[var(--border-subtle)] sm:inline-block" aria-hidden="true" />
         <button
           type="button"
           aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}

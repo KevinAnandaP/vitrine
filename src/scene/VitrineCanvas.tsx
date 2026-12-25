@@ -1,4 +1,4 @@
-import { Component, useState, type ReactNode } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useStudioStore } from '../store/useStudioStore.ts';
 import { StageScene } from './StageScene.tsx';
@@ -45,6 +45,14 @@ class CanvasErrorBoundary extends Component<{ children: ReactNode }, ErrorBounda
 export function VitrineCanvas() {
   const transparentBg = useStudioStore((s) => s.stage.transparentBg);
   const [contextLost, setContextLost] = useState(false);
+  const cleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cleanupRef.current?.();
+      cleanupRef.current = null;
+    };
+  }, []);
 
   return (
     <CanvasErrorBoundary>
@@ -61,6 +69,7 @@ export function VitrineCanvas() {
             powerPreference: 'high-performance',
           }}
           onCreated={({ gl }) => {
+            cleanupRef.current?.();
             const canvas = gl.domElement;
             const handleLost = (e: Event) => {
               e.preventDefault();
@@ -71,6 +80,10 @@ export function VitrineCanvas() {
             };
             canvas.addEventListener('webglcontextlost', handleLost, false);
             canvas.addEventListener('webglcontextrestored', handleRestored, false);
+            cleanupRef.current = () => {
+              canvas.removeEventListener('webglcontextlost', handleLost, false);
+              canvas.removeEventListener('webglcontextrestored', handleRestored, false);
+            };
           }}
         >
           <StageScene />
