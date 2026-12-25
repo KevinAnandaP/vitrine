@@ -5,6 +5,8 @@ import { CloseIcon } from './ui/Icons.tsx';
 import { SlidesPanel } from './panels/SlidesPanel.tsx';
 import { LayoutPanel } from './panels/LayoutPanel.tsx';
 import { FramePanel } from './panels/FramePanel.tsx';
+import { LightingPanel } from './panels/LightingPanel.tsx';
+import { CameraPanel } from './panels/CameraPanel.tsx';
 
 const PANEL_TITLES: Record<ToolId, string> = {
   slides: 'Slides',
@@ -47,6 +49,12 @@ export function PopoverHost({ extraPanels }: PopoverHostProps) {
       break;
     case 'frame':
       content = <FramePanel />;
+      break;
+    case 'light':
+      content = <LightingPanel />;
+      break;
+    case 'camera':
+      content = <CameraPanel />;
       break;
     default:
       content = extraPanels?.[activeTool] ?? null;
