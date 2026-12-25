@@ -42,7 +42,7 @@ export function EmbedPlayer() {
   })();
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+    <main className="studio-shell-lock relative w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <h1 className="sr-only">Vitrine Interactive Embed</h1>
       <VitrineCanvas />
       {hasOverlayText && (

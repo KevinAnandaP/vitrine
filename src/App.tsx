@@ -23,7 +23,11 @@ const ShareModal = lazy(() =>
   import('./components/ShareModal.tsx').then((m) => ({ default: m.ShareModal })),
 );
 
-export default function App() {
+interface AppProps {
+  onGoHome?: () => void;
+}
+
+export default function App({ onGoHome }: AppProps) {
   const theme = useStudioStore((s) => s.theme);
   const slides = useStudioStore((s) => s.slides);
   const projectTitle = useStudioStore((s) => s.projectTitle);
@@ -211,12 +215,12 @@ export default function App() {
   };
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+    <main className="studio-shell-lock relative w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <h1 className="sr-only">Vitrine 3D Showcase Studio</h1>
       {audioUrl && <audio ref={audioElRef} src={audioUrl} preload="auto" />}
       <VitrineCanvas />
       <AspectGuide />
-      <TopBar showShare showExport />
+      <TopBar showShare showExport onGoHome={onGoHome} />
       <PopoverHost
         extraPanels={{
           audio: (
