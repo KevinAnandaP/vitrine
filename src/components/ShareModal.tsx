@@ -3,6 +3,15 @@ import { encodeShareState } from '../engine/shareCodec.ts';
 import { useStudioStore } from '../store/useStudioStore.ts';
 import { ModalDialog } from './ui/ModalDialog.tsx';
 
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function buildBaseUrl(embed: boolean): string {
   const url = new URL(window.location.href);
   url.hash = '';
@@ -54,7 +63,9 @@ export function ShareModal() {
 
   const shareUrl = open ? `${buildBaseUrl(false)}#v=${encoded}` : '';
   const embedUrl = open ? `${buildBaseUrl(true)}#v=${encoded}` : '';
-  const iframeSnippet = `<iframe src="${embedUrl}" title="${projectTitle.replace(/"/g, '&quot;')}" width="800" height="450" style="border:0;width:100%;aspect-ratio:16/9;" allow="fullscreen" loading="lazy"></iframe>`;
+  const safeTitle = escapeHtmlAttr(projectTitle.trim() || 'Vitrine 3D Showcase');
+  const safeEmbedUrl = escapeHtmlAttr(embedUrl);
+  const iframeSnippet = `<iframe src="${safeEmbedUrl}" title="${safeTitle}" width="800" height="450" style="border:0;width:100%;aspect-ratio:16/9;" allow="fullscreen" loading="lazy"></iframe>`;
 
   const handleCopy = async (text: string, key: 'link' | 'iframe') => {
     setCopyError(null);

@@ -62,6 +62,13 @@ export default function App() {
       if (playbackClock.isExporting) return;
       const progress = getNormalizedProgress(timeSec, playbackClock.durationSec);
       playbackClock.audioEnergy = sampleAudioEnvelope(audioEnvelope, progress);
+      const el = audioElRef.current;
+      if (el && Number.isFinite(el.duration) && el.duration > 0) {
+        const expectedTime = timeSec % el.duration;
+        if (Math.abs(el.currentTime - expectedTime) > 0.35 && !playbackClock.isPlaying) {
+          el.currentTime = expectedTime;
+        }
+      }
     });
   }, [audio.enabled, audioEnvelope]);
 

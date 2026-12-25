@@ -357,6 +357,13 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
 
   applySharedSnapshot: (snapshot, sharedSlides) =>
     set((state) => {
+      if (sharedSlides && sharedSlides.length > 0) {
+        for (const s of state.slides) {
+          if (s.src.startsWith('blob:')) {
+            URL.revokeObjectURL(s.src);
+          }
+        }
+      }
       const durationSec = snapshot.durationSec ?? state.durationSec;
       playbackClock.durationSec = durationSec;
       return {

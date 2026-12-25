@@ -108,7 +108,11 @@ async function exportWithWebM(
     mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) ?? 'video/webm';
 
   const stream = compositeCanvas.captureStream(0);
-  const track = stream.getVideoTracks()[0] as MediaStreamTrack & { requestFrame?: () => void };
+  const track = stream.getVideoTracks()[0] as (MediaStreamTrack & { requestFrame?: () => void }) | undefined;
+  if (!track) {
+    stream.getTracks().forEach((t) => t.stop());
+    throw new Error('Could not initialize video stream for WebM recording.');
+  }
   const chunks: BlobPart[] = [];
   const recorder = new MediaRecorder(stream, {
     mimeType,
@@ -324,6 +328,9 @@ export async function exportShowcaseVideo(options: ExportOptions): Promise<Expor
       });
 
       await encoder.flush();
+      if (options.signal.aborted) {
+        throw createAbortError();
+      }
       if (encoderError) {
         throw encoderError;
       }

@@ -112,9 +112,13 @@ export async function loadSettingsFromDb(): Promise<{
   snapshot: SceneSnapshot;
 } | null> {
   try {
-    const stored = await get<{ projectTitle: string; snapshot: SceneSnapshot }>(SETTINGS_KEY);
-    if (!stored || !stored.snapshot) return null;
-    return stored;
+    const stored = await get<{ projectTitle?: unknown; snapshot?: unknown }>(SETTINGS_KEY);
+    if (!stored || !stored.snapshot || typeof stored.snapshot !== 'object') return null;
+    const projectTitle =
+      typeof stored.projectTitle === 'string' && stored.projectTitle.length <= 60
+        ? stored.projectTitle
+        : 'Untitled Showcase';
+    return { projectTitle, snapshot: stored.snapshot as SceneSnapshot };
   } catch {
     return null;
   }
