@@ -3,8 +3,10 @@ import { playbackClock, setClockTime, subscribeClock } from '../engine/clock.ts'
 import { useStudioStore } from '../store/useStudioStore.ts';
 import type { ToolId } from '../types/studio.ts';
 import {
+  CameraIcon,
   FrameIcon,
   LayoutIcon,
+  LightIcon,
   PauseIcon,
   PlayIcon,
   SlidesIcon,
@@ -20,6 +22,8 @@ const DEFAULT_TOOLS: DockToolDef[] = [
   { id: 'slides', label: 'Slides', icon: <SlidesIcon /> },
   { id: 'layout', label: 'Layout', icon: <LayoutIcon /> },
   { id: 'frame', label: 'Frame', icon: <FrameIcon /> },
+  { id: 'light', label: 'Light', icon: <LightIcon /> },
+  { id: 'camera', label: 'Camera', icon: <CameraIcon /> },
 ];
 
 function formatTimecode(sec: number): string {
