@@ -28,7 +28,7 @@ export function TopBar({ showShare = false, showExport = false, onGoHome }: TopB
             onClick={onGoHome}
             title="Back to landing page and guide"
             aria-label="Vitrine home and guide"
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] text-sm font-semibold tracking-tight text-[var(--ink-primary)] hover:text-[var(--accent)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] px-1 text-sm font-semibold tracking-tight text-[var(--ink-primary)] hover:text-[var(--accent)] sm:min-h-8"
           >
             <span>Vitrine</span>
           </button>

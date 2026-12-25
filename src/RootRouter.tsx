@@ -47,6 +47,9 @@ export function RootRouter() {
     const url = new URL(window.location.href);
     url.searchParams.delete('embed');
     url.searchParams.set('studio', '1');
+    if (!extractShareHashFromUrl(url.hash)) {
+      url.hash = '';
+    }
     if (tool && VALID_TOOLS.has(tool)) {
       url.searchParams.set('tool', tool);
       useStudioStore.setState({ activeTool: tool });
