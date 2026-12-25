@@ -34,8 +34,8 @@ const GUIDE_STEPS: GuideStep[] = [
     toolId: 'layout',
     summary: 'Choose how your slides travel through 3D space across one loop duration.',
     actions: [
-      'Open the Layout tab and pick Carousel Drum, Orbit Wave, Gallery Wall, Deck Stack, or Sphere Cluster.',
-      'Adjust Speed (cycles per loop), Tilt, Radius, Spread / Wave, Card Scale, and Loop Duration (3s to 15s).',
+      'Open the Layout tab and pick any of the 9 formations, including Carousel Drum, Helix Ribbon, Cascade Fall, Tilted Arc, or Accordion Fold.',
+      'Layer Ambient Motion (Float, Breathe, or Sway) and dial Motion Intensity, Speed, Tilt, Radius, Spread / Wave, Card Scale, and Loop Duration.',
       'Click Reset beside any slider readout to return that setting to its default value.',
     ],
     tip: 'Keep Speed on a whole number (1.0, 2.0, or -1.0) so the last frame connects back to frame zero with no jump.',
@@ -48,7 +48,7 @@ const GUIDE_STEPS: GuideStep[] = [
     toolId: 'frame',
     summary: 'Wrap every slide in a physical 3D casing and match the aspect ratio to where you will post.',
     actions: [
-      'Open Frame and pick Flat Print, Glass Slab, Browser, Phone, or Polaroid.',
+      'Open Frame and pick from 8 frames: Flat Print, Glass Slab, Browser, Phone, Tablet, Polaroid, Vinyl Sleeve, or Framed Poster. Customize Frame Finish with preset swatches or any hex color.',
       'Switch Image Fit between Cover (full-bleed crop) and Contain (shows the entire image without cropping).',
       'Pick Export Aspect Ratio: 16:9 for web and YouTube, 1:1 for square feeds, 9:16 for Reels and Stories, or 4:5 for portrait posts.',
     ],
@@ -62,8 +62,8 @@ const GUIDE_STEPS: GuideStep[] = [
     toolId: 'light',
     summary: 'Match reflections and backdrop color to your artwork before setting camera angles.',
     actions: [
-      'Open Light and choose Gallery Soft, Warm Studio, Dark Chrome, or Glossy Floor.',
-      'Pick a preset backdrop swatch or open the custom color picker.',
+      'Open Light and choose Gallery Soft, Warm Studio, Dark Chrome, Glossy Floor, Golden Hour, or Blueprint Studio.',
+      'Switch Backdrop Style between Solid and Gradient with custom top and bottom colors.',
       'Enable Transparent stage if you need a transparent WebM video for compositing in another editor.',
     ],
     tip: 'On laptops with weaker GPUs, turn off Floor reflection inside Glossy Floor before rendering 1080p 60 FPS video.',
@@ -76,7 +76,7 @@ const GUIDE_STEPS: GuideStep[] = [
     toolId: 'camera',
     summary: 'Record two viewpoints so the camera moves smoothly along a path during playback and export.',
     actions: [
-      'Drag the 3D stage to your opening angle, open Camera, and click Set Start.',
+      'Toggle Auto-Orbit Turntable (360°) for instant rotation, or drag to your opening angle, open Camera, and click Set Start.',
       'Drag to your ending angle and click Set End. Sweep Active turns on automatically.',
       'Choose Linear, Ease, Decel, or Smooth, adjust Field of View, or click Swap to reverse direction.',
     ],

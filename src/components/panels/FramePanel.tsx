@@ -8,7 +8,18 @@ const FRAME_STYLES: { value: FrameStyleId; label: string }[] = [
   { value: 'glass-slab', label: 'Glass Slab' },
   { value: 'browser', label: 'Browser' },
   { value: 'phone', label: 'Phone' },
+  { value: 'tablet', label: 'Tablet' },
   { value: 'polaroid', label: 'Polaroid' },
+  { value: 'vinyl-sleeve', label: 'Vinyl Sleeve' },
+  { value: 'framed-poster', label: 'Framed Poster' },
+];
+
+const FRAME_TINTS = [
+  { label: 'Obsidian', value: '#2C2A27' },
+  { label: 'Brushed silver', value: '#9A9B9F' },
+  { label: 'Warm stone', value: '#D8D3C8' },
+  { label: 'Matte cream', value: '#F4F1E8' },
+  { label: 'Walnut', value: '#5C3D2E' },
 ];
 
 const ASPECT_OPTIONS: { value: AspectRatioId; label: string }[] = [
@@ -46,6 +57,43 @@ export function FramePanel() {
               </button>
             );
           })}
+        </div>
+      </div>
+
+      <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+        <div className="flex items-center justify-between">
+          <label htmlFor="frame-tint-color" className="text-xs font-medium text-[var(--ink-primary)]">
+            Frame Finish
+          </label>
+          <span className="font-mono-num text-[11px] uppercase text-[var(--ink-secondary)]">
+            {stage.frameTint}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {FRAME_TINTS.map((swatch) => {
+            const selected = stage.frameTint.toUpperCase() === swatch.value.toUpperCase();
+            return (
+              <button
+                key={swatch.value}
+                type="button"
+                aria-label={`Set frame finish to ${swatch.label}`}
+                title={swatch.label}
+                onClick={() => updateStage({ frameTint: swatch.value })}
+                className={`h-8 w-8 rounded-[var(--radius-sm)] border ${
+                  selected ? 'border-2 border-[var(--accent)]' : 'border-[var(--border-control)]'
+                }`}
+                style={{ backgroundColor: swatch.value }}
+              />
+            );
+          })}
+          <input
+            id="frame-tint-color"
+            type="color"
+            value={stage.frameTint}
+            onChange={(e) => updateStage({ frameTint: e.target.value })}
+            aria-label="Custom frame finish color"
+            className="h-8 w-10 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-transparent p-0.5"
+          />
         </div>
       </div>
 

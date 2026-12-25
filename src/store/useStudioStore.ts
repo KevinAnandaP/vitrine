@@ -35,15 +35,20 @@ export const DEFAULT_LAYOUT_PARAMS: LayoutParams = {
   cardScale: 1,
   radius: 3.1,
   spread: 0.7,
+  ambientMotion: 'none',
+  motionIntensity: 0.4,
 };
 
 export const DEFAULT_STAGE: StageSettings = {
   aspectRatio: '16:9',
+  bgMode: 'solid',
   backgroundColor: '#F4F3EE',
+  backgroundColorEnd: '#DDD8CC',
   transparentBg: false,
   frameStyle: 'glass-slab',
   frameFit: 'cover',
   frameRadius: 0.08,
+  frameTint: '#2C2A27',
   lighting: 'gallery-soft',
   enableBloom: false,
   enableFloorReflection: true,
@@ -54,6 +59,7 @@ export const DEFAULT_CAMERA: CameraState = {
   end: null,
   easing: 'ease-in-out',
   animatePath: false,
+  autoOrbit: false,
   fov: 42,
 };
 

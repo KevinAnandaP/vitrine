@@ -1,4 +1,5 @@
 import type {
+  AmbientMotionId,
   AspectRatioId,
   CameraKeyframe,
   EasingId,
@@ -15,6 +16,10 @@ const VALID_LAYOUTS = new Set<LayoutPresetId>([
   'gallery-wall',
   'deck-stack',
   'sphere-cluster',
+  'helix-ribbon',
+  'cascade-fall',
+  'tilted-arc',
+  'accordion-fold',
 ]);
 
 const VALID_FRAMES = new Set<FrameStyleId>([
@@ -23,6 +28,9 @@ const VALID_FRAMES = new Set<FrameStyleId>([
   'browser',
   'phone',
   'polaroid',
+  'tablet',
+  'vinyl-sleeve',
+  'framed-poster',
 ]);
 
 const VALID_LIGHTING = new Set<LightingPresetId>([
@@ -30,8 +38,11 @@ const VALID_LIGHTING = new Set<LightingPresetId>([
   'warm-studio',
   'dark-chrome',
   'glossy-floor',
+  'golden-hour',
+  'blueprint-studio',
 ]);
 
+const VALID_AMBIENT = new Set<AmbientMotionId>(['none', 'float', 'breathe', 'sway']);
 const VALID_ASPECTS = new Set<AspectRatioId>(['1:1', '16:9', '9:16', '4:5']);
 const VALID_EASINGS = new Set<EasingId>(['linear', 'ease-in-out', 'cubic-out', 'smooth-step']);
 const VALID_POSITIONS = new Set<OverlayPosition>([
@@ -64,6 +75,10 @@ function clampNum(val: unknown, min: number, max: number, fallback: number): num
   return Math.max(min, Math.min(max, val));
 }
 
+function sanitizeHex(raw: unknown, fallback: string): string {
+  return typeof raw === 'string' && HEX_COLOR_RE.test(raw) ? raw : fallback;
+}
+
 function sanitizeKeyframe(raw: unknown): CameraKeyframe | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -72,8 +87,8 @@ function sanitizeKeyframe(raw: unknown): CameraKeyframe | null {
 
   const pos: [number, number, number] = [
     clampNum(obj.position[0], -50, 50, 0),
-    clampNum(obj.position[1], -50, 50, 0.8),
-    clampNum(obj.position[2], -50, 50, 8.2),
+    clampNum(obj.position[1], -50, 50, 0.6),
+    clampNum(obj.position[2], -50, 50, 10.2),
   ];
   const tgt: [number, number, number] = [
     clampNum(obj.target[0], -50, 50, 0),
@@ -145,8 +160,9 @@ export function decodeShareState(encoded: string): SharePayload | null {
     const st = (raw.stage ?? {}) as Record<string, unknown>;
     const cam = (raw.camera ?? {}) as Record<string, unknown>;
 
-    const rawBg = typeof st.backgroundColor === 'string' ? st.backgroundColor : '#F4F3EE';
-    const backgroundColor = HEX_COLOR_RE.test(rawBg) ? rawBg : '#F4F3EE';
+    const backgroundColor = sanitizeHex(st.backgroundColor, '#F4F3EE');
+    const backgroundColorEnd = sanitizeHex(st.backgroundColorEnd, '#DDD8CC');
+    const frameTint = sanitizeHex(st.frameTint, '#2C2A27');
 
     const start = sanitizeKeyframe(cam.start);
     const end = sanitizeKeyframe(cam.end);
@@ -179,18 +195,25 @@ export function decodeShareState(encoded: string): SharePayload | null {
         cardScale: clampNum(lp.cardScale, 0.5, 1.6, 1),
         radius: clampNum(lp.radius, 1.6, 6, 3.1),
         spread: clampNum(lp.spread, 0, 2, 0.7),
+        ambientMotion: VALID_AMBIENT.has(lp.ambientMotion as AmbientMotionId)
+          ? (lp.ambientMotion as AmbientMotionId)
+          : 'none',
+        motionIntensity: clampNum(lp.motionIntensity, 0, 1, 0.4),
       },
       stage: {
         aspectRatio: VALID_ASPECTS.has(st.aspectRatio as AspectRatioId)
           ? (st.aspectRatio as AspectRatioId)
           : '16:9',
+        bgMode: st.bgMode === 'gradient' ? 'gradient' : 'solid',
         backgroundColor,
+        backgroundColorEnd,
         transparentBg: Boolean(st.transparentBg),
         frameStyle: VALID_FRAMES.has(st.frameStyle as FrameStyleId)
           ? (st.frameStyle as FrameStyleId)
           : 'glass-slab',
         frameFit: st.frameFit === 'contain' ? 'contain' : 'cover',
         frameRadius: clampNum(st.frameRadius, 0.01, 0.18, 0.08),
+        frameTint,
         lighting: VALID_LIGHTING.has(st.lighting as LightingPresetId)
           ? (st.lighting as LightingPresetId)
           : 'gallery-soft',
@@ -204,6 +227,7 @@ export function decodeShareState(encoded: string): SharePayload | null {
           ? (cam.easing as EasingId)
           : 'ease-in-out',
         animatePath: Boolean(cam.animatePath && start && end),
+        autoOrbit: Boolean(cam.autoOrbit),
         fov: clampNum(cam.fov, 25, 70, 42),
       },
       durationSec: clampNum(raw.durationSec, 3, 15, 6),

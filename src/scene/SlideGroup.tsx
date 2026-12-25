@@ -98,6 +98,7 @@ export function SlideGroup() {
             frameStyle={stage.frameStyle}
             frameFit={stage.frameFit}
             frameRadius={stage.frameRadius}
+            frameTint={stage.frameTint}
           />
         </group>
       ))}

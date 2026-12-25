@@ -3,27 +3,38 @@ export type LayoutPresetId =
   | 'orbit-wave'
   | 'gallery-wall'
   | 'deck-stack'
-  | 'sphere-cluster';
+  | 'sphere-cluster'
+  | 'helix-ribbon'
+  | 'cascade-fall'
+  | 'tilted-arc'
+  | 'accordion-fold';
 
 export type FrameStyleId =
   | 'flat'
   | 'glass-slab'
   | 'browser'
   | 'phone'
-  | 'polaroid';
+  | 'polaroid'
+  | 'tablet'
+  | 'vinyl-sleeve'
+  | 'framed-poster';
 
 export type LightingPresetId =
   | 'gallery-soft'
   | 'warm-studio'
   | 'dark-chrome'
-  | 'glossy-floor';
+  | 'glossy-floor'
+  | 'golden-hour'
+  | 'blueprint-studio';
 
+export type AmbientMotionId = 'none' | 'float' | 'breathe' | 'sway';
 export type AspectRatioId = '1:1' | '16:9' | '9:16' | '4:5';
 export type EasingId = 'linear' | 'ease-in-out' | 'cubic-out' | 'smooth-step';
 export type AudioTargetId = 'scale' | 'tilt' | 'speed' | 'float';
 export type ThemeMode = 'light' | 'dark';
 export type ToolId = 'slides' | 'layout' | 'frame' | 'light' | 'camera' | 'audio' | 'overlay';
 export type OverlayPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+export type BackgroundMode = 'solid' | 'gradient';
 
 export interface SlideItem {
   id: string;
@@ -42,6 +53,8 @@ export interface LayoutParams {
   cardScale: number;
   radius: number;
   spread: number;
+  ambientMotion: AmbientMotionId;
+  motionIntensity: number;
 }
 
 export interface CameraKeyframe {
@@ -55,16 +68,20 @@ export interface CameraState {
   end: CameraKeyframe | null;
   easing: EasingId;
   animatePath: boolean;
+  autoOrbit: boolean;
   fov: number;
 }
 
 export interface StageSettings {
   aspectRatio: AspectRatioId;
+  bgMode: BackgroundMode;
   backgroundColor: string;
+  backgroundColorEnd: string;
   transparentBg: boolean;
   frameStyle: FrameStyleId;
   frameFit: 'cover' | 'contain';
   frameRadius: number;
+  frameTint: string;
   lighting: LightingPresetId;
   enableBloom: boolean;
   enableFloorReflection: boolean;

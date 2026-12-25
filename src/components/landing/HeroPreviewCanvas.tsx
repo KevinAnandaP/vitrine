@@ -15,6 +15,8 @@ const PREVIEW_PARAMS: LayoutParams = {
   cardScale: 0.92,
   radius: 3.1,
   spread: 0.65,
+  ambientMotion: 'none',
+  motionIntensity: 0,
 };
 
 const PREVIEW_LAYOUTS: { id: LayoutPresetId; label: string }[] = [

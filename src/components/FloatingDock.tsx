@@ -107,6 +107,7 @@ export function FloatingDock({ tools = DEFAULT_TOOLS }: FloatingDockProps) {
                 key={tool.id}
                 type="button"
                 role="tab"
+                data-tour={tool.id}
                 aria-selected={active}
                 aria-controls={`panel-${tool.id}`}
                 onClick={() => setActiveTool(tool.id)}
