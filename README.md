@@ -1,6 +1,8 @@
 # Vitrine
 
-Browser-based 3D showcase and motion studio. Drop screenshots, product mockups, or photography onto physical 3D frames, choreograph camera sweeps and studio lighting, sync motion to an audio track, and export frame-accurate 1080p 60fps MP4 videos or interactive embeds directly in your browser.
+Live app: **https://vitrine-showcase.vercel.app**
+
+Browser-based 3D showcase and motion studio with an introductory landing page, live interactive 3D hero preview, and 7-step usage guide. Drop screenshots, product mockups, or photography onto physical 3D frames, choreograph camera sweeps and studio lighting, sync motion to an audio track, and export frame-accurate 1080p 60fps MP4 videos or interactive embeds directly in your browser.
 
 No backend, no uploads, and no GPU server required.
 

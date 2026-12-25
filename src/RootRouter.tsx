@@ -34,6 +34,9 @@ export function RootRouter() {
   useEffect(() => {
     const handlePop = () => {
       const next = detectInitialRoute();
+      if (next !== route) {
+        textureCache.disposeAll();
+      }
       setRoute(next);
       const toolParam = new URLSearchParams(window.location.search).get('tool') as ToolId | null;
       if (next === 'studio' && toolParam && VALID_TOOLS.has(toolParam)) {
@@ -42,7 +45,7 @@ export function RootRouter() {
     };
     window.addEventListener('popstate', handlePop);
     return () => window.removeEventListener('popstate', handlePop);
-  }, []);
+  }, [route]);
 
   const handleOpenStudio = useCallback((tool?: ToolId) => {
     const url = new URL(window.location.href);
