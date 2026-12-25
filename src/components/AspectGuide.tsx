@@ -32,7 +32,7 @@ export function AspectGuide() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center p-12 pb-32 sm:p-16 sm:pb-28"
+      className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center px-6 pt-20 pb-36 sm:p-16 sm:pb-28"
     >
       <div
         className="relative max-h-full max-w-full rounded-[4px] border border-[var(--border-control)]/45"

@@ -7,6 +7,7 @@ import type { SlideItem, ToolId } from './types/studio.ts';
 import './styles/tokens.css';
 
 const VALID_TOOLS = new Set<ToolId>([
+  'presets',
   'slides',
   'layout',
   'frame',
