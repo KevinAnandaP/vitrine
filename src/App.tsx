@@ -6,6 +6,7 @@ import { PopoverHost } from './components/PopoverHost.tsx';
 import { TopBar } from './components/TopBar.tsx';
 import { sampleAudioEnvelope } from './engine/audioAnalyzer.ts';
 import { getNormalizedProgress, playbackClock, subscribeClock } from './engine/clock.ts';
+import { extractShareHashFromUrl } from './engine/shareCodec.ts';
 import { VitrineCanvas } from './scene/VitrineCanvas.tsx';
 import {
   loadSettingsFromDb,
@@ -17,6 +18,9 @@ import { useStudioStore } from './store/useStudioStore.ts';
 
 const ExportModal = lazy(() =>
   import('./components/ExportModal.tsx').then((m) => ({ default: m.ExportModal })),
+);
+const ShareModal = lazy(() =>
+  import('./components/ShareModal.tsx').then((m) => ({ default: m.ShareModal })),
 );
 
 export default function App() {
@@ -126,6 +130,11 @@ export default function App() {
   }, [redo, togglePlaying, undo]);
 
   useEffect(() => {
+    // Preserve shared URL snapshot instead of overwriting it with previous local IndexedDB state.
+    if (extractShareHashFromUrl(window.location.hash)) {
+      hydratedRef.current = true;
+      return;
+    }
     let active = true;
     Promise.all([loadSlidesFromDb(), loadSettingsFromDb()])
       .then(([savedSlides, savedSettings]) => {
@@ -200,7 +209,7 @@ export default function App() {
       {audioUrl && <audio ref={audioElRef} src={audioUrl} preload="auto" />}
       <VitrineCanvas />
       <AspectGuide />
-      <TopBar showExport />
+      <TopBar showShare showExport />
       <PopoverHost
         extraPanels={{
           audio: (
@@ -215,6 +224,7 @@ export default function App() {
       <FloatingDock />
       <Suspense fallback={null}>
         <ExportModal audioEnvelope={audio.enabled ? audioEnvelope : undefined} />
+        <ShareModal />
       </Suspense>
     </main>
   );
