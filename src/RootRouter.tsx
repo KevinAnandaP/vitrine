@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { EmbedPlayer } from './components/EmbedPlayer.tsx';
 import { LandingPage } from './components/landing/LandingPage.tsx';
 import { extractShareHashFromUrl } from './engine/shareCodec.ts';
+import { textureCache } from './scene/TextureManager.ts';
 import { useStudioStore } from './store/useStudioStore.ts';
 import type { ToolId } from './types/studio.ts';
 
@@ -58,6 +59,8 @@ export function RootRouter() {
     }
     window.history.pushState({}, '', url.toString());
     window.scrollTo({ top: 0, behavior: 'auto' });
+    // Clear cached WebGL textures from the previous canvas context before mounting Studio.
+    textureCache.disposeAll();
     setRoute('studio');
   }, []);
 
@@ -69,6 +72,7 @@ export function RootRouter() {
     url.hash = '';
     window.history.pushState({}, '', url.toString());
     window.scrollTo({ top: 0, behavior: 'auto' });
+    textureCache.disposeAll();
     setRoute('landing');
   }, []);
 

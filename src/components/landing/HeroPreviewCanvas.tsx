@@ -87,12 +87,12 @@ function MiniStage({ layout, frameStyle, playing, theme }: MiniStageProps) {
         ))}
       </group>
       <ContactShadows
-        position={[0, -2.1, 0]}
-        opacity={theme === 'dark' ? 0.45 : 0.24}
+        position={[0, -2.15, 0]}
+        opacity={theme === 'dark' ? 0.42 : 0.24}
         scale={16}
         blur={2.4}
         far={6}
-        resolution={128}
+        resolution={256}
         color="#171614"
       />
       <OrbitControls
@@ -154,7 +154,7 @@ export function HeroPreviewCanvas({ theme }: HeroPreviewCanvasProps) {
             <Canvas
               dpr={[1, 2]}
               camera={{ position: [0, 0.55, 9.6], fov: 40, near: 0.1, far: 80 }}
-              gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+              gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
               onCreated={({ gl }) => {
                 cleanupRef.current?.();
                 const canvas = gl.domElement;

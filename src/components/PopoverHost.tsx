@@ -74,7 +74,7 @@ export function PopoverHost({ extraPanels }: PopoverHostProps) {
       id={`panel-${activeTool}`}
       role="tabpanel"
       aria-label={PANEL_TITLES[activeTool]}
-      className="fixed inset-x-2 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-20 max-h-[45dvh] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[var(--ink-primary)] shadow-[var(--shadow-float)] sm:inset-x-auto sm:right-4 sm:bottom-24 sm:max-h-[calc(100dvh-11rem)] sm:w-80 lg:left-1/2 lg:right-auto lg:-translate-x-1/2"
+      className="fixed inset-x-2 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-20 max-h-[45dvh] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-[var(--ink-primary)] shadow-[var(--shadow-float)] sm:inset-x-auto sm:right-5 sm:bottom-24 sm:max-h-[calc(100dvh-11rem)] sm:w-80"
     >
       <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <h2 className="text-xs font-semibold tracking-tight text-[var(--ink-primary)]">
