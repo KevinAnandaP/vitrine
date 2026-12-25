@@ -18,6 +18,7 @@ export function SlideGroup() {
   const cardRefs = useRef<(Group | null)[]>([]);
 
   useEffect(() => {
+    cardRefs.current.length = slides.length;
     const active = new Set(slides.map((s) => s.src));
     textureCache.prune(active);
   }, [slides]);

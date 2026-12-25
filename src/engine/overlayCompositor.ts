@@ -75,6 +75,7 @@ export function drawOverlayOnCanvas(
   const textColor = darkBg ? '#F2F0EA' : '#171614';
   const subColor = darkBg ? 'rgba(242, 240, 234, 0.8)' : 'rgba(23, 22, 20, 0.76)';
 
+  const maxTextWidth = Math.max(40, width - margin * 2);
   ctx.save();
   ctx.textAlign = anchor.align;
   ctx.textBaseline = anchor.baseline;
@@ -84,26 +85,26 @@ export function drawOverlayOnCanvas(
     if (hasSubtitle) {
       ctx.font = `500 ${subSize}px "Instrument Sans", sans-serif`;
       ctx.fillStyle = subColor;
-      ctx.fillText(overlay.subtitleText.trim(), anchor.x, cursorY);
+      ctx.fillText(overlay.subtitleText.trim(), anchor.x, cursorY, maxTextWidth);
       cursorY -= subSize * 1.45;
     }
     if (hasTitle) {
       ctx.font = `600 ${titleSize}px "Instrument Sans", sans-serif`;
       ctx.fillStyle = textColor;
-      ctx.fillText(overlay.titleText.trim(), anchor.x, cursorY);
+      ctx.fillText(overlay.titleText.trim(), anchor.x, cursorY, maxTextWidth);
     }
   } else {
     let cursorY = anchor.y;
     if (hasTitle) {
       ctx.font = `600 ${titleSize}px "Instrument Sans", sans-serif`;
       ctx.fillStyle = textColor;
-      ctx.fillText(overlay.titleText.trim(), anchor.x, cursorY);
+      ctx.fillText(overlay.titleText.trim(), anchor.x, cursorY, maxTextWidth);
       cursorY += titleSize * 1.25;
     }
     if (hasSubtitle) {
       ctx.font = `500 ${subSize}px "Instrument Sans", sans-serif`;
       ctx.fillStyle = subColor;
-      ctx.fillText(overlay.subtitleText.trim(), anchor.x, cursorY);
+      ctx.fillText(overlay.subtitleText.trim(), anchor.x, cursorY, maxTextWidth);
     }
   }
 
