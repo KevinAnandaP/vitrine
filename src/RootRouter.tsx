@@ -9,6 +9,7 @@ import type { ToolId } from './types/studio.ts';
 const App = lazy(() => import('./App.tsx'));
 
 const VALID_TOOLS = new Set<ToolId>([
+  'presets',
   'slides',
   'layout',
   'frame',

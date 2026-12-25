@@ -17,6 +17,11 @@ const TOUR_STEPS: TourStep[] = [
     selector: null,
   },
   {
+    title: 'Start with a full preset',
+    body: 'Open Presets to apply a complete curated combination of layout, frame, lighting, backdrop, and camera sweep in one click.',
+    selector: '[data-tour="presets"]',
+  },
+  {
     title: 'Upload your slides',
     body: 'Open Slides to drop PNG, JPG, WebP, or AVIF images, reorder them, or reset back to the 6 sample cards.',
     selector: '[data-tour="slides"]',
@@ -38,7 +43,7 @@ const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Choreograph camera motion',
-    body: 'Enable Auto-Orbit for a continuous turntable, or drag to compose a shot and save Start and End keyframes for smooth eased sweeps.',
+    body: 'Pick one of 6 Camera Move Templates (Hero Push-In, Crane Reveal, Diagonal Flyby, and more), enable Auto-Orbit, or capture manual Start and End keyframes.',
     selector: '[data-tour="camera"]',
   },
   {

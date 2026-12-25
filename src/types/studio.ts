@@ -32,7 +32,15 @@ export type AspectRatioId = '1:1' | '16:9' | '9:16' | '4:5';
 export type EasingId = 'linear' | 'ease-in-out' | 'cubic-out' | 'smooth-step';
 export type AudioTargetId = 'scale' | 'tilt' | 'speed' | 'float';
 export type ThemeMode = 'light' | 'dark';
-export type ToolId = 'slides' | 'layout' | 'frame' | 'light' | 'camera' | 'audio' | 'overlay';
+export type ToolId =
+  | 'presets'
+  | 'slides'
+  | 'layout'
+  | 'frame'
+  | 'light'
+  | 'camera'
+  | 'audio'
+  | 'overlay';
 export type OverlayPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type BackgroundMode = 'solid' | 'gradient';
 

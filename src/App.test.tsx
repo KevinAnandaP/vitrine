@@ -67,13 +67,31 @@ describe('App studio shell', () => {
   it('auto-launches first-time studio tour and advances steps', () => {
     window.localStorage.removeItem(TOUR_STORAGE_KEY);
     render(<App />);
-    expect(screen.getByRole('dialog', { name: /studio tour step 1 of 8/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /studio tour step 1 of 9/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
-    expect(screen.getByRole('dialog', { name: /studio tour step 2 of 8/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /studio tour step 2 of 9/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /skip tour/i }));
     expect(screen.queryByRole('dialog', { name: /studio tour/i })).not.toBeInTheDocument();
     expect(window.localStorage.getItem(TOUR_STORAGE_KEY)).toBe('1');
+  });
+
+  it('filters and applies full scene presets with single-step undo', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /presets/i }));
+    expect(screen.getByRole('tabpanel', { name: /scene presets/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: /^dark$/i }));
+    expect(screen.getByRole('button', { name: /vinyl album drop/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /mobile app launch/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /vinyl album drop/i }));
+    expect(useStudioStore.getState().stage.frameStyle).toBe('vinyl-sleeve');
+    expect(useStudioStore.getState().layoutPreset).toBe('carousel-drum');
+    expect(useStudioStore.getState().camera.autoOrbit).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /undo/i }));
+    expect(useStudioStore.getState().stage.frameStyle).toBe('glass-slab');
   });
 });

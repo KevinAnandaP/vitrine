@@ -11,6 +11,7 @@ import {
   OverlayIcon,
   PauseIcon,
   PlayIcon,
+  PresetsIcon,
   SlidesIcon,
 } from './ui/Icons.tsx';
 
@@ -21,6 +22,7 @@ export interface DockToolDef {
 }
 
 const DEFAULT_TOOLS: DockToolDef[] = [
+  { id: 'presets', label: 'Presets', icon: <PresetsIcon /> },
   { id: 'slides', label: 'Slides', icon: <SlidesIcon /> },
   { id: 'layout', label: 'Layout', icon: <LayoutIcon /> },
   { id: 'frame', label: 'Frame', icon: <FrameIcon /> },
@@ -96,7 +98,7 @@ export function FloatingDock({ tools = DEFAULT_TOOLS }: FloatingDockProps) {
 
         {/* Tool buttons */}
         <div
-          className="grid grid-cols-7 gap-0.5 sm:flex sm:items-center sm:justify-start sm:gap-1"
+          className="grid grid-cols-8 gap-0.5 sm:flex sm:items-center sm:justify-start sm:gap-1"
           role="tablist"
           aria-label="Inspector tools"
         >
@@ -111,7 +113,7 @@ export function FloatingDock({ tools = DEFAULT_TOOLS }: FloatingDockProps) {
                 aria-selected={active}
                 aria-controls={`panel-${tool.id}`}
                 onClick={() => setActiveTool(tool.id)}
-                className={`relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] px-1 py-1 text-[10px] font-medium transition-colors sm:min-h-9 sm:min-w-11 sm:shrink-0 sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs ${
+                className={`relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] px-0.5 py-1 text-[9px] font-medium transition-colors sm:min-h-9 sm:min-w-11 sm:shrink-0 sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs ${
                   active
                     ? 'bg-[var(--bg-surface-muted)] text-[var(--ink-primary)]'
                     : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]'

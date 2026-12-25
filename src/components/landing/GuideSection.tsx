@@ -76,8 +76,8 @@ const GUIDE_STEPS: GuideStep[] = [
     toolId: 'camera',
     summary: 'Record two viewpoints so the camera moves smoothly along a path during playback and export.',
     actions: [
-      'Toggle Auto-Orbit Turntable (360°) for instant rotation, or drag to your opening angle, open Camera, and click Set Start.',
-      'Drag to your ending angle and click Set End. Sweep Active turns on automatically.',
+      'Pick a one-click Camera Move Template (Hero Push-In, Turntable Orbit, Crane Reveal, Diagonal Flyby, Pendulum Drift, or Overhead Tilt).',
+      'Or toggle Auto-Orbit Turntable (360°) or drag to compose manually and click Set Start and Set End.',
       'Choose Linear, Ease, Decel, or Smooth, adjust Field of View, or click Swap to reverse direction.',
     ],
     tip: 'Grabbing the viewport manually pauses the camera sweep so Orbit controls never fight your hand. Click Enable Sweep to resume it.',
@@ -127,8 +127,9 @@ export function GuideSection({ onOpenStudio }: GuideSectionProps) {
             How to build your first showcase
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-            Follow these seven steps from blank stage to exported video or portfolio embed. Every
-            step names the exact tab and control you will see inside the studio.
+            Want a fast start? Open the Presets tab inside the studio to apply a full combination of
+            layout, frame, lighting, and camera movement in one click. Or follow these seven steps
+            to customize every detail.
           </p>
         </div>
 

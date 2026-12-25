@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { findCameraTemplate, type ScenePreset } from '../data/presets.ts';
 import { playbackClock, prefersReducedMotion, setClockTime } from '../engine/clock.ts';
 import { getDemoSlides } from '../scene/demoSlides.ts';
 import type {
@@ -111,6 +112,8 @@ export interface StudioStore extends SceneSnapshot {
   isPlaying: boolean;
   exportModalOpen: boolean;
   shareModalOpen: boolean;
+  activePresetId: string | null;
+  setActivePresetId: (id: string | null) => void;
   past: SceneSnapshot[];
   future: SceneSnapshot[];
 
@@ -142,6 +145,7 @@ export interface StudioStore extends SceneSnapshot {
 
   undo: () => void;
   redo: () => void;
+  applyScenePreset: (preset: ScenePreset) => void;
   applySharedSnapshot: (snapshot: Partial<SceneSnapshot>, sharedSlides?: SlideItem[]) => void;
 }
 
@@ -157,6 +161,7 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
   isPlaying: initialPlaying,
   exportModalOpen: false,
   shareModalOpen: false,
+  activePresetId: null,
   past: [],
   future: [],
 
@@ -213,6 +218,7 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
 
   setExportModalOpen: (exportModalOpen) => set({ exportModalOpen }),
   setShareModalOpen: (shareModalOpen) => set({ shareModalOpen }),
+  setActivePresetId: (activePresetId) => set({ activePresetId }),
 
   setLayoutPreset: (layoutPreset) =>
     set((state) => ({ past: pushHistory(state), future: [], layoutPreset })),
@@ -354,6 +360,7 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
       setClockTime(playbackClock.timeSec);
       return {
         ...previous,
+        activePresetId: null,
         past: state.past.slice(0, -1),
         future: [takeSnapshot(state), ...state.future].slice(0, MAX_HISTORY),
       };
@@ -367,10 +374,39 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
       setClockTime(playbackClock.timeSec);
       return {
         ...next,
+        activePresetId: null,
         past: [...state.past, takeSnapshot(state)].slice(-MAX_HISTORY),
         future: state.future.slice(1),
       };
     }),
+
+  applyScenePreset: (preset) => {
+    const camTpl = findCameraTemplate(preset.cameraTemplateId);
+    playbackClock.durationSec = preset.durationSec;
+    setClockTime(0);
+    set((state) => ({
+      past: pushHistory(state),
+      future: [],
+      activePresetId: preset.id,
+      layoutPreset: preset.layoutPreset,
+      layoutParams: { ...preset.layoutParams },
+      stage: {
+        ...state.stage,
+        ...preset.stage,
+      },
+      camera: camTpl
+        ? {
+            start: camTpl.start ? { ...camTpl.start } : null,
+            end: camTpl.end ? { ...camTpl.end } : null,
+            easing: camTpl.easing,
+            animatePath: camTpl.animatePath,
+            autoOrbit: camTpl.autoOrbit,
+            fov: camTpl.fov,
+          }
+        : state.camera,
+      durationSec: preset.durationSec,
+    }));
+  },
 
   applySharedSnapshot: (snapshot, sharedSlides) =>
     set((state) => {

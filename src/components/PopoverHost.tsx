@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useStudioStore } from '../store/useStudioStore.ts';
 import type { ToolId } from '../types/studio.ts';
 import { CloseIcon } from './ui/Icons.tsx';
+import { PresetsPanel } from './panels/PresetsPanel.tsx';
 import { SlidesPanel } from './panels/SlidesPanel.tsx';
 import { LayoutPanel } from './panels/LayoutPanel.tsx';
 import { FramePanel } from './panels/FramePanel.tsx';
@@ -10,6 +11,7 @@ import { CameraPanel } from './panels/CameraPanel.tsx';
 import { OverlayPanel } from './panels/OverlayPanel.tsx';
 
 const PANEL_TITLES: Record<ToolId, string> = {
+  presets: 'Scene Presets',
   slides: 'Slides',
   layout: 'Layout & Motion',
   frame: 'Frame & Aspect',
@@ -44,6 +46,9 @@ export function PopoverHost({ extraPanels }: PopoverHostProps) {
 
   let content: ReactNode = null;
   switch (activeTool) {
+    case 'presets':
+      content = <PresetsPanel />;
+      break;
     case 'slides':
       content = <SlidesPanel />;
       break;

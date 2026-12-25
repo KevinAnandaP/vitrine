@@ -186,3 +186,14 @@ export function BookIcon({ className = 'h-4 w-4' }: IconProps) {
     </svg>
   );
 }
+
+export function PresetsIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <rect x="3" y="3" width="6" height="6" />
+      <rect x="11" y="3" width="6" height="6" />
+      <rect x="3" y="11" width="6" height="6" />
+      <rect x="11" y="11" width="6" height="6" />
+    </svg>
+  );
+}
