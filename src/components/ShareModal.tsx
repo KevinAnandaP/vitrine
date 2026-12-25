@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { encodeShareState } from '../engine/shareCodec.ts';
 import { useStudioStore } from '../store/useStudioStore.ts';
 import { ModalDialog } from './ui/ModalDialog.tsx';
@@ -37,6 +37,15 @@ export function ShareModal() {
 
   const [copiedKey, setCopiedKey] = useState<'link' | 'iframe' | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const hasLocalUploads = slides.some((s) => !s.isSample && !s.remoteUrl);
 
@@ -72,7 +81,10 @@ export function ShareModal() {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
-      window.setTimeout(() => setCopiedKey(null), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopiedKey(null), 2000);
     } catch {
       setCopyError('Clipboard permission denied. Select the field text and copy manually.');
     }

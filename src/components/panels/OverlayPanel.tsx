@@ -27,8 +27,8 @@ export function OverlayPanel() {
       setErrorMsg('Use PNG, JPG, or WebP for the logo overlay.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg('Logo file exceeds 5 MB limit.');
+    if (file.size > 2 * 1024 * 1024) {
+      setErrorMsg('Logo file exceeds 2 MB limit.');
       return;
     }
     if (overlay.logoSrc?.startsWith('blob:')) {
