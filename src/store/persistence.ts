@@ -107,6 +107,8 @@ export async function saveSettingsToDb(
   }
 }
 
+const SAFE_LOGO_DATA_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
 export async function loadSettingsFromDb(): Promise<{
   projectTitle: string;
   snapshot: SceneSnapshot;
@@ -118,7 +120,23 @@ export async function loadSettingsFromDb(): Promise<{
       typeof stored.projectTitle === 'string' && stored.projectTitle.length <= 60
         ? stored.projectTitle
         : 'Untitled Showcase';
-    return { projectTitle, snapshot: stored.snapshot as SceneSnapshot };
+    const rawSnapshot = stored.snapshot as SceneSnapshot;
+    const rawLogo = rawSnapshot.overlay?.logoSrc;
+    const safeLogo =
+      typeof rawLogo === 'string' && SAFE_LOGO_DATA_RE.test(rawLogo) ? rawLogo : null;
+    return {
+      projectTitle,
+      snapshot: {
+        ...rawSnapshot,
+        overlay: rawSnapshot.overlay
+          ? {
+              ...rawSnapshot.overlay,
+              logoSrc: safeLogo,
+              logoName: safeLogo ? rawSnapshot.overlay.logoName : null,
+            }
+          : rawSnapshot.overlay,
+      },
+    };
   } catch {
     return null;
   }

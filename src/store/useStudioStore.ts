@@ -285,7 +285,16 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
       overlay: { ...state.overlay, ...patch },
     })),
 
-  setSlides: (slides) => set({ slides }),
+  setSlides: (slides) =>
+    set((state) => {
+      const nextSrcs = new Set(slides.map((s) => s.src));
+      for (const s of state.slides) {
+        if (s.src.startsWith('blob:') && !nextSrcs.has(s.src)) {
+          URL.revokeObjectURL(s.src);
+        }
+      }
+      return { slides };
+    }),
 
   addSlides: (items) =>
     set((state) => {
@@ -336,6 +345,7 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
       const previous = state.past[state.past.length - 1];
       if (!previous) return state;
       playbackClock.durationSec = previous.durationSec;
+      setClockTime(playbackClock.timeSec);
       return {
         ...previous,
         past: state.past.slice(0, -1),
@@ -348,6 +358,7 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
       const next = state.future[0];
       if (!next) return state;
       playbackClock.durationSec = next.durationSec;
+      setClockTime(playbackClock.timeSec);
       return {
         ...next,
         past: [...state.past, takeSnapshot(state)].slice(-MAX_HISTORY),
