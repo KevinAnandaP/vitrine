@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react';
+import { AspectGuide } from './components/AspectGuide.tsx';
+import { FloatingDock } from './components/FloatingDock.tsx';
+import { PopoverHost } from './components/PopoverHost.tsx';
+import { TopBar } from './components/TopBar.tsx';
 import { VitrineCanvas } from './scene/VitrineCanvas.tsx';
-import { loadSettingsFromDb, loadSlidesFromDb, saveSettingsToDb, saveSlidesToDb } from './store/persistence.ts';
+import {
+  loadSettingsFromDb,
+  loadSlidesFromDb,
+  saveSettingsToDb,
+  saveSlidesToDb,
+} from './store/persistence.ts';
 import { useStudioStore } from './store/useStudioStore.ts';
 
 export default function App() {
@@ -17,12 +26,56 @@ export default function App() {
   const setSlides = useStudioStore((s) => s.setSlides);
   const setProjectTitle = useStudioStore((s) => s.setProjectTitle);
   const applySharedSnapshot = useStudioStore((s) => s.applySharedSnapshot);
+  const togglePlaying = useStudioStore((s) => s.togglePlaying);
+  const undo = useStudioStore((s) => s.undo);
+  const redo = useStudioStore((s) => s.redo);
 
   const hydratedRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditing =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.isContentEditable;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !isEditing) {
+        e.preventDefault();
+        if (e.shiftKey) {
+          redo();
+        } else {
+          undo();
+        }
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !isEditing) {
+        e.preventDefault();
+        redo();
+        return;
+      }
+
+      if (
+        e.code === 'Space' &&
+        !isEditing &&
+        target?.tagName !== 'BUTTON' &&
+        !useStudioStore.getState().exportModalOpen &&
+        !useStudioStore.getState().shareModalOpen
+      ) {
+        e.preventDefault();
+        togglePlaying();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [redo, togglePlaying, undo]);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +126,10 @@ export default function App() {
     <main className="relative h-dvh w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <h1 className="sr-only">Vitrine 3D Showcase Studio</h1>
       <VitrineCanvas />
+      <AspectGuide />
+      <TopBar />
+      <PopoverHost />
+      <FloatingDock />
     </main>
   );
 }
