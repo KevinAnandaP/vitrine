@@ -8,6 +8,10 @@ const PRESETS: LayoutPresetId[] = [
   'gallery-wall',
   'deck-stack',
   'sphere-cluster',
+  'helix-ribbon',
+  'cascade-fall',
+  'tilted-arc',
+  'accordion-fold',
 ];
 
 const BASE_PARAMS: LayoutParams = {
@@ -16,6 +20,8 @@ const BASE_PARAMS: LayoutParams = {
   cardScale: 1,
   radius: 3.1,
   spread: 0.7,
+  ambientMotion: 'none',
+  motionIntensity: 0.4,
 };
 
 function assertFiniteTransform(value: ReturnType<typeof evaluateCardTransform>) {
@@ -37,7 +43,7 @@ describe('evaluateCardTransform', () => {
     }
   });
 
-  it('produces finite coordinates across counts 1, 3, 6, 20', () => {
+  it('produces finite coordinates across counts 1, 3, 6, 20 for all 9 layouts', () => {
     for (const preset of PRESETS) {
       for (const count of [1, 3, 6, 20]) {
         for (const p of [0, 0.17, 0.5, 0.83, 1]) {
@@ -63,6 +69,29 @@ describe('evaluateCardTransform', () => {
         expect(end[i]?.scale).toBeCloseTo(start[i]?.scale ?? 0, 4);
       }
     }
+  });
+
+  it('applies ambient float, breathe, and sway modifiers deterministically', () => {
+    const base = evaluateCardTransform('carousel-drum', 0, 6, 0.25, BASE_PARAMS);
+    const floated = evaluateCardTransform('carousel-drum', 0, 6, 0.25, {
+      ...BASE_PARAMS,
+      ambientMotion: 'float',
+      motionIntensity: 0.8,
+    });
+    const breathed = evaluateCardTransform('carousel-drum', 0, 6, 0.25, {
+      ...BASE_PARAMS,
+      ambientMotion: 'breathe',
+      motionIntensity: 0.8,
+    });
+    const swayed = evaluateCardTransform('carousel-drum', 0, 6, 0.25, {
+      ...BASE_PARAMS,
+      ambientMotion: 'sway',
+      motionIntensity: 0.8,
+    });
+
+    expect(floated.position[1]).not.toBeCloseTo(base.position[1], 4);
+    expect(breathed.scale).not.toBeCloseTo(base.scale, 4);
+    expect(swayed.rotation[2]).not.toBeCloseTo(base.rotation[2], 4);
   });
 
   it('places carousel drum cards equidistant on XZ plane', () => {

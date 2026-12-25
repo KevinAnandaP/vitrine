@@ -89,29 +89,52 @@ export function CameraRig({ interactive = true }: CameraRigProps) {
 
   const applyPathAtTime = useCallback(
     (timeSec: number) => {
-      if (!cameraState.animatePath || !cameraState.start || !cameraState.end) return;
       const progress = getNormalizedProgress(timeSec, playbackClock.durationSec);
-      const kf = interpolateCameraKeyframe(
-        cameraState.start,
-        cameraState.end,
-        progress,
-        cameraState.easing,
-      );
-      camera.position.set(kf.position[0], kf.position[1], kf.position[2]);
-      const persp = camera as THREE.PerspectiveCamera;
-      if (typeof persp.fov === 'number' && Math.abs(persp.fov - kf.fov) > 0.01) {
-        persp.fov = kf.fov;
-        persp.updateProjectionMatrix();
+
+      if (cameraState.animatePath && cameraState.start && cameraState.end) {
+        const kf = interpolateCameraKeyframe(
+          cameraState.start,
+          cameraState.end,
+          progress,
+          cameraState.easing,
+        );
+        camera.position.set(kf.position[0], kf.position[1], kf.position[2]);
+        const persp = camera as THREE.PerspectiveCamera;
+        if (typeof persp.fov === 'number' && Math.abs(persp.fov - kf.fov) > 0.01) {
+          persp.fov = kf.fov;
+          persp.updateProjectionMatrix();
+        }
+        const ctrl = controlsRef.current;
+        if (ctrl) {
+          ctrl.target.set(kf.target[0], kf.target[1], kf.target[2]);
+          ctrl.update();
+        } else {
+          camera.lookAt(kf.target[0], kf.target[1], kf.target[2]);
+        }
+        return;
       }
-      const ctrl = controlsRef.current;
-      if (ctrl) {
-        ctrl.target.set(kf.target[0], kf.target[1], kf.target[2]);
-        ctrl.update();
-      } else {
-        camera.lookAt(kf.target[0], kf.target[1], kf.target[2]);
+
+      if (cameraState.autoOrbit) {
+        const angle = progress * Math.PI * 2;
+        const dist = Math.max(4.5, Math.hypot(DEFAULT_CAMERA_KEYFRAME.position[0], DEFAULT_CAMERA_KEYFRAME.position[2]));
+        camera.position.set(Math.sin(angle) * dist, DEFAULT_CAMERA_KEYFRAME.position[1], Math.cos(angle) * dist);
+        const ctrl = controlsRef.current;
+        if (ctrl) {
+          ctrl.target.set(0, 0, 0);
+          ctrl.update();
+        } else {
+          camera.lookAt(0, 0, 0);
+        }
       }
     },
-    [camera, cameraState.animatePath, cameraState.start, cameraState.end, cameraState.easing],
+    [
+      camera,
+      cameraState.animatePath,
+      cameraState.autoOrbit,
+      cameraState.start,
+      cameraState.end,
+      cameraState.easing,
+    ],
   );
 
   useEffect(() => {
@@ -135,8 +158,9 @@ export function CameraRig({ interactive = true }: CameraRigProps) {
       minDistance={2.2}
       maxDistance={20}
       onStart={() => {
-        if (useStudioStore.getState().camera.animatePath) {
-          updateCamera({ animatePath: false }, false);
+        const cur = useStudioStore.getState().camera;
+        if (cur.animatePath || cur.autoOrbit) {
+          updateCamera({ animatePath: false, autoOrbit: false }, false);
         }
       }}
     />

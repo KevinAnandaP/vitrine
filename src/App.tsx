@@ -3,7 +3,9 @@ import { AspectGuide } from './components/AspectGuide.tsx';
 import { FloatingDock } from './components/FloatingDock.tsx';
 import { AudioPanel } from './components/panels/AudioPanel.tsx';
 import { PopoverHost } from './components/PopoverHost.tsx';
+import { StudioTour } from './components/StudioTour.tsx';
 import { TopBar } from './components/TopBar.tsx';
+import { hasCompletedTour } from './store/tourStorage.ts';
 import { sampleAudioEnvelope } from './engine/audioAnalyzer.ts';
 import { getNormalizedProgress, playbackClock, subscribeClock } from './engine/clock.ts';
 import { extractShareHashFromUrl } from './engine/shareCodec.ts';
@@ -51,6 +53,7 @@ export default function App({ onGoHome }: AppProps) {
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioEnvelope, setAudioEnvelope] = useState<number[]>([]);
+  const [tourOpen, setTourOpen] = useState(() => !hasCompletedTour());
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -220,7 +223,12 @@ export default function App({ onGoHome }: AppProps) {
       {audioUrl && <audio ref={audioElRef} src={audioUrl} preload="auto" />}
       <VitrineCanvas />
       <AspectGuide />
-      <TopBar showShare showExport onGoHome={onGoHome} />
+      <TopBar
+        showShare
+        showExport
+        onGoHome={onGoHome}
+        onStartTour={() => setTourOpen(true)}
+      />
       <PopoverHost
         extraPanels={{
           audio: (
@@ -233,6 +241,7 @@ export default function App({ onGoHome }: AppProps) {
         }}
       />
       <FloatingDock />
+      <StudioTour open={tourOpen} onClose={() => setTourOpen(false)} />
       <Suspense fallback={null}>
         <ExportModal audioEnvelope={audio.enabled ? audioEnvelope : undefined} />
         <ShareModal />

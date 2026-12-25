@@ -5,9 +5,10 @@ interface TopBarProps {
   showShare?: boolean;
   showExport?: boolean;
   onGoHome?: () => void;
+  onStartTour?: () => void;
 }
 
-export function TopBar({ showShare = false, showExport = false, onGoHome }: TopBarProps) {
+export function TopBar({ showShare = false, showExport = false, onGoHome, onStartTour }: TopBarProps) {
   const projectTitle = useStudioStore((s) => s.projectTitle);
   const theme = useStudioStore((s) => s.theme);
   const canUndo = useStudioStore((s) => s.past.length > 0);
@@ -95,9 +96,21 @@ export function TopBar({ showShare = false, showExport = false, onGoHome }: TopB
           {theme === 'light' ? <MoonIcon /> : <SunIcon />}
         </button>
 
+        {onStartTour && (
+          <button
+            type="button"
+            onClick={onStartTour}
+            title="Start guided tour"
+            className="hidden h-9 items-center rounded-[var(--radius-control)] border border-[var(--border-subtle)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)] sm:inline-flex"
+          >
+            Tour
+          </button>
+        )}
+
         {showShare && (
           <button
             type="button"
+            data-tour="share"
             onClick={() => setShareModalOpen(true)}
             className="min-h-11 rounded-[var(--radius-control)] border border-[var(--border-control)] px-3 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)] sm:min-h-9"
           >
@@ -108,6 +121,7 @@ export function TopBar({ showShare = false, showExport = false, onGoHome }: TopB
         {showExport && (
           <button
             type="button"
+            data-tour="export"
             onClick={() => setExportModalOpen(true)}
             className="min-h-11 rounded-[var(--radius-control)] bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] sm:min-h-9"
           >

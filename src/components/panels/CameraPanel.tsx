@@ -44,6 +44,24 @@ export function CameraPanel() {
         Orbit the 3D viewport to compose a shot, then capture Start and End keyframes.
       </p>
 
+      <div className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-2">
+        <label htmlFor="auto-orbit-toggle" className="text-xs font-medium text-[var(--ink-primary)]">
+          Auto-Orbit Turntable (360°)
+        </label>
+        <input
+          id="auto-orbit-toggle"
+          type="checkbox"
+          checked={camera.autoOrbit}
+          onChange={(e) =>
+            updateCamera({
+              autoOrbit: e.target.checked,
+              ...(e.target.checked ? { animatePath: false } : {}),
+            })
+          }
+          className="h-4 w-4 accent-[var(--accent)]"
+        />
+      </div>
+
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
           <button

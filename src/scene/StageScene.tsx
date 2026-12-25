@@ -30,7 +30,9 @@ export function StageScene({ interactive = true }: StageSceneProps) {
       {!stage.transparentBg && <color attach="background" args={[stage.backgroundColor]} />}
       <LightingRig
         preset={stage.lighting}
+        bgMode={stage.bgMode}
         backgroundColor={stage.backgroundColor}
+        backgroundColorEnd={stage.backgroundColorEnd}
         transparentBg={stage.transparentBg}
         enableFloorReflection={stage.enableFloorReflection}
       />

@@ -11,14 +11,21 @@ const LAYOUT_SPECS = [
   { name: 'Gallery Wall', detail: 'Curved exhibition track sliding across the frame with depth parallax.' },
   { name: 'Deck Stack', detail: 'Overlapping card stack where the front slide swings to the back.' },
   { name: 'Sphere Cluster', detail: 'Fibonacci sphere distribution suited to larger image sets.' },
+  { name: 'Helix Ribbon', detail: 'Dual-strand vertical wave twisting smoothly around a cylinder.' },
+  { name: 'Cascade Fall', detail: 'Diagonal waterfall sweep with smooth depth stagger.' },
+  { name: 'Tilted Arc', detail: 'Wide curved amphitheater arc panning across the viewer.' },
+  { name: 'Accordion Fold', detail: 'Rhythmic folded screen wall breathing open and closed.' },
 ];
 
 const FRAME_SPECS = [
   { name: 'Flat Print', detail: 'Minimal rounded board for clean editorial graphics.' },
   { name: 'Glass Slab', detail: 'Translucent acrylic block with metallic inner edge trim.' },
   { name: 'Browser', detail: 'Desktop window chassis with header bar for web UI screenshots.' },
-  { name: 'Phone', detail: 'Tall rounded metallic chassis sized for mobile app screens.' },
+  { name: 'Phone', detail: 'Flat-faced metallic smartphone chassis sized for mobile screens.' },
+  { name: 'Tablet', detail: 'Landscape aluminum tablet chassis with slim symmetric bezels.' },
   { name: 'Polaroid', detail: 'Matte paper print with classic thicker bottom chin.' },
+  { name: 'Vinyl Sleeve', detail: 'Square album jacket with grooved vinyl record peeking out.' },
+  { name: 'Framed Poster', detail: 'Museum gallery molding with recessed archival matting border.' },
 ];
 
 const SHORTCUTS = [
@@ -221,11 +228,12 @@ export function LandingPage({ onOpenStudio }: LandingPageProps) {
               <div className="grid gap-6 border-t border-[var(--border-subtle)] pt-8 lg:grid-cols-12 lg:gap-10">
                 <div className="lg:col-span-5">
                   <h3 className="text-lg font-semibold tracking-tight text-[var(--ink-primary)]">
-                    5 parametric motion layouts
+                    9 parametric motion layouts
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    Switch formations at any moment without re-uploading images. When Speed is set
-                    to a whole number, start and end frames match exactly for looping social posts.
+                    Switch formations at any moment and layer ambient float, breathe, or sway
+                    motion. When Speed is a whole number, start and end frames match exactly for
+                    looping social posts.
                   </p>
                 </div>
                 <dl className="divide-y divide-[var(--border-subtle)] lg:col-span-7">
@@ -264,12 +272,12 @@ export function LandingPage({ onOpenStudio }: LandingPageProps) {
                 </dl>
                 <div className="order-1 lg:order-2 lg:col-span-5">
                   <h3 className="text-lg font-semibold tracking-tight text-[var(--ink-primary)]">
-                    5 physical 3D frames
+                    8 physical 3D frames
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    Present UI work inside a rounded desktop browser or metallic phone chassis, or
-                    display artwork inside beveled glass or matte Polaroid borders. Switch between
-                    Cover and Contain fit so text never gets cropped accidentally.
+                    Present UI work inside a flat-faced phone, tablet, or browser, or stage art in
+                    acrylic glass, vinyl sleeves, Polaroids, or matted museum frames with custom
+                    finish colors and Cover/Contain fit.
                   </p>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import { DEFAULT_LAYOUT_PARAMS, useStudioStore } from '../../store/useStudioStore.ts';
-import type { LayoutPresetId } from '../../types/studio.ts';
+import type { AmbientMotionId, LayoutPresetId } from '../../types/studio.ts';
+import { SegmentedControl } from '../ui/SegmentedControl.tsx';
 import { SliderControl } from '../ui/SliderControl.tsx';
 
 const LAYOUT_OPTIONS: { id: LayoutPresetId; label: string; note: string }[] = [
@@ -8,6 +9,17 @@ const LAYOUT_OPTIONS: { id: LayoutPresetId; label: string; note: string }[] = [
   { id: 'gallery-wall', label: 'Gallery Wall', note: 'Curved exhibition track' },
   { id: 'deck-stack', label: 'Deck Stack', note: 'Layered flipping card deck' },
   { id: 'sphere-cluster', label: 'Sphere Cluster', note: 'Fibonacci globe cluster' },
+  { id: 'helix-ribbon', label: 'Helix Ribbon', note: 'Twisting dual-strand cylinder' },
+  { id: 'cascade-fall', label: 'Cascade Fall', note: 'Sweeping diagonal waterfall' },
+  { id: 'tilted-arc', label: 'Tilted Arc', note: 'Wide panoramic amphitheater' },
+  { id: 'accordion-fold', label: 'Accordion Fold', note: 'Breathing folded screen wall' },
+];
+
+const AMBIENT_OPTIONS: { value: AmbientMotionId; label: string }[] = [
+  { value: 'none', label: 'Off' },
+  { value: 'float', label: 'Float' },
+  { value: 'breathe', label: 'Breathe' },
+  { value: 'sway', label: 'Sway' },
 ];
 
 export function LayoutPanel() {
@@ -20,7 +32,7 @@ export function LayoutPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1" role="radiogroup" aria-label="Layout preset">
+      <div className="max-h-56 space-y-1 overflow-y-auto pr-1" role="radiogroup" aria-label="Layout preset">
         {LAYOUT_OPTIONS.map((opt) => {
           const active = opt.id === layoutPreset;
           return (
@@ -49,6 +61,28 @@ export function LayoutPanel() {
       </div>
 
       <div className="space-y-3 border-t border-[var(--border-subtle)] pt-3">
+        <SegmentedControl
+          label="Ambient Motion"
+          value={layoutParams.ambientMotion}
+          columns={4}
+          options={AMBIENT_OPTIONS}
+          onChange={(ambientMotion) => updateLayoutParams({ ambientMotion })}
+        />
+
+        {layoutParams.ambientMotion !== 'none' && (
+          <SliderControl
+            label="Motion Intensity"
+            value={layoutParams.motionIntensity}
+            min={0.1}
+            max={1}
+            step={0.05}
+            defaultValue={DEFAULT_LAYOUT_PARAMS.motionIntensity}
+            formatValue={(v) => `${Math.round(v * 100)}%`}
+            onChange={(motionIntensity) => updateLayoutParams({ motionIntensity }, false)}
+            onCommit={(motionIntensity) => updateLayoutParams({ motionIntensity }, true)}
+          />
+        )}
+
         <SliderControl
           label="Speed (cycles per loop)"
           value={layoutParams.speed}

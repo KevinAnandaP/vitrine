@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.tsx';
+import { TOUR_STORAGE_KEY } from './store/tourStorage.ts';
 import { useStudioStore } from './store/useStudioStore.ts';
 
 vi.mock('./scene/VitrineCanvas.tsx', () => ({
@@ -9,6 +10,7 @@ vi.mock('./scene/VitrineCanvas.tsx', () => ({
 
 describe('App studio shell', () => {
   beforeEach(() => {
+    window.localStorage.setItem(TOUR_STORAGE_KEY, '1');
     useStudioStore.setState({
       activeTool: null,
       theme: 'light',
@@ -60,5 +62,18 @@ describe('App studio shell', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('tabpanel', { name: /layout/i })).toBeInTheDocument();
+  });
+
+  it('auto-launches first-time studio tour and advances steps', () => {
+    window.localStorage.removeItem(TOUR_STORAGE_KEY);
+    render(<App />);
+    expect(screen.getByRole('dialog', { name: /studio tour step 1 of 8/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByRole('dialog', { name: /studio tour step 2 of 8/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /skip tour/i }));
+    expect(screen.queryByRole('dialog', { name: /studio tour/i })).not.toBeInTheDocument();
+    expect(window.localStorage.getItem(TOUR_STORAGE_KEY)).toBe('1');
   });
 });
