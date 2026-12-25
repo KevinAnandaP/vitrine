@@ -1,12 +1,18 @@
+import { useEffect } from 'react';
+import { VitrineCanvas } from './scene/VitrineCanvas.tsx';
+import { useStudioStore } from './store/useStudioStore.ts';
+
 export default function App() {
+  const theme = useStudioStore((s) => s.theme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
   return (
-    <main className="flex h-dvh w-full items-center justify-center bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Vitrine</h1>
-        <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-          3D Showcase &amp; Motion Studio scaffold ready.
-        </p>
-      </div>
+    <main className="relative h-dvh w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <h1 className="sr-only">Vitrine 3D Showcase Studio</h1>
+      <VitrineCanvas />
     </main>
   );
 }
