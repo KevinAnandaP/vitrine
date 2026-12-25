@@ -22,7 +22,6 @@ export function ExportModal({ audioEnvelope }: ExportModalProps) {
   const durationSec = useStudioStore((s) => s.durationSec);
   const stage = useStudioStore((s) => s.stage);
   const overlay = useStudioStore((s) => s.overlay);
-  const theme = useStudioStore((s) => s.theme);
   const slidesCount = useStudioStore((s) => s.slides.length);
 
   const [resolution, setResolution] = useState<'720p' | '1080p'>('1080p');
@@ -87,9 +86,9 @@ export function ExportModal({ audioEnvelope }: ExportModalProps) {
       const output = await exportShowcaseVideo({
         config,
         aspectRatio: stage.aspectRatio,
+        backgroundColor: stage.backgroundColor,
         transparentBg: stage.transparentBg,
         overlay,
-        theme,
         audioEnvelope,
         signal: controller.signal,
         onProgress: setProgress,

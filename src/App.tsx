@@ -1,13 +1,12 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AspectGuide } from './components/AspectGuide.tsx';
 import { FloatingDock } from './components/FloatingDock.tsx';
+import { AudioPanel } from './components/panels/AudioPanel.tsx';
 import { PopoverHost } from './components/PopoverHost.tsx';
 import { TopBar } from './components/TopBar.tsx';
+import { sampleAudioEnvelope } from './engine/audioAnalyzer.ts';
+import { getNormalizedProgress, playbackClock, subscribeClock } from './engine/clock.ts';
 import { VitrineCanvas } from './scene/VitrineCanvas.tsx';
-
-const ExportModal = lazy(() =>
-  import('./components/ExportModal.tsx').then((m) => ({ default: m.ExportModal })),
-);
 import {
   loadSettingsFromDb,
   loadSlidesFromDb,
@@ -15,6 +14,10 @@ import {
   saveSlidesToDb,
 } from './store/persistence.ts';
 import { useStudioStore } from './store/useStudioStore.ts';
+
+const ExportModal = lazy(() =>
+  import('./components/ExportModal.tsx').then((m) => ({ default: m.ExportModal })),
+);
 
 export default function App() {
   const theme = useStudioStore((s) => s.theme);
@@ -27,18 +30,59 @@ export default function App() {
   const durationSec = useStudioStore((s) => s.durationSec);
   const audio = useStudioStore((s) => s.audio);
   const overlay = useStudioStore((s) => s.overlay);
+  const isPlaying = useStudioStore((s) => s.isPlaying);
   const setSlides = useStudioStore((s) => s.setSlides);
   const setProjectTitle = useStudioStore((s) => s.setProjectTitle);
+  const updateAudio = useStudioStore((s) => s.updateAudio);
   const applySharedSnapshot = useStudioStore((s) => s.applySharedSnapshot);
   const togglePlaying = useStudioStore((s) => s.togglePlaying);
   const undo = useStudioStore((s) => s.undo);
   const redo = useStudioStore((s) => s.redo);
 
   const hydratedRef = useRef(false);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioEnvelope, setAudioEnvelope] = useState<number[]>([]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  // Keep live beat-reactive audio energy aligned with the shared playback clock.
+  useEffect(() => {
+    if (!audio.enabled || audioEnvelope.length === 0) {
+      playbackClock.audioEnergy = 0;
+      return;
+    }
+    return subscribeClock((timeSec) => {
+      if (playbackClock.isExporting) return;
+      const progress = getNormalizedProgress(timeSec, playbackClock.durationSec);
+      playbackClock.audioEnergy = sampleAudioEnvelope(audioEnvelope, progress);
+    });
+  }, [audio.enabled, audioEnvelope]);
+
+  // Sync HTMLAudioElement playback with studio Play/Pause and Mute toggles.
+  useEffect(() => {
+    const el = audioElRef.current;
+    if (!el || !audioUrl) return;
+    el.muted = audio.muted;
+    el.loop = true;
+    if (isPlaying && !playbackClock.isExporting) {
+      void el.play().catch(() => {
+        // Autoplay may be blocked until user gesture; visual envelope still runs.
+      });
+    } else {
+      el.pause();
+    }
+  }, [audioUrl, audio.muted, isPlaying]);
+
+  useEffect(() => {
+    return () => {
+      if (audioUrl && audioUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(audioUrl);
+      }
+    };
+  }, [audioUrl]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -126,16 +170,51 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [projectTitle, layoutPreset, layoutParams, stage, camera, durationSec, audio, overlay]);
 
+  const handleAudioLoaded = (
+    objectUrl: string,
+    envelope: number[],
+    fileName: string,
+    duration: number,
+  ) => {
+    if (audioUrl && audioUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(audioUrl);
+    }
+    setAudioUrl(objectUrl);
+    setAudioEnvelope(envelope);
+    updateAudio({ enabled: true, fileName, durationSec: duration, muted: false });
+  };
+
+  const handleAudioClear = () => {
+    if (audioUrl && audioUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(audioUrl);
+    }
+    setAudioUrl(null);
+    setAudioEnvelope([]);
+    playbackClock.audioEnergy = 0;
+    updateAudio({ enabled: false, fileName: null, durationSec: 0 });
+  };
+
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <h1 className="sr-only">Vitrine 3D Showcase Studio</h1>
+      {audioUrl && <audio ref={audioElRef} src={audioUrl} preload="auto" />}
       <VitrineCanvas />
       <AspectGuide />
       <TopBar showExport />
-      <PopoverHost />
+      <PopoverHost
+        extraPanels={{
+          audio: (
+            <AudioPanel
+              envelope={audioEnvelope}
+              onAudioLoaded={handleAudioLoaded}
+              onAudioClear={handleAudioClear}
+            />
+          ),
+        }}
+      />
       <FloatingDock />
       <Suspense fallback={null}>
-        <ExportModal />
+        <ExportModal audioEnvelope={audio.enabled ? audioEnvelope : undefined} />
       </Suspense>
     </main>
   );
