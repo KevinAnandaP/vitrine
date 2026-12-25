@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #F4F3EE;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #EAE8E1;
+  --bg-dock: rgba(255, 255, 255, 0.84);
+  --ink-primary: #171614;
+  --ink-secondary: #57544D;
+  --border-subtle: #D7D4CB;
+  --border-control: #8A857B;
+  --accent: #B63D24;
+  --accent-hover: #9E331D;
+  --accent-ink: #FFFFFF;
+  --danger: #A61F1F;
+  --danger-bg: #FDECEC;
+  --shadow-float: 0 10px 30px rgba(23, 22, 20, 0.12), 0 1px 3px rgba(23, 22, 20, 0.08);
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --radius-panel: 12px;
+  --radius-control: 8px;
+  --radius-sm: 4px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #141413;
+  --bg-surface: #1E1D1B;
+  --bg-surface-muted: #282724;
+  --bg-dock: rgba(30, 29, 27, 0.86);
+  --ink-primary: #F2F0EA;
+  --ink-secondary: #A8A49B;
+  --border-subtle: #36342F;
+  --border-control: #6E6B63;
+  --accent: #E86A4A;
+  --accent-hover: #F08265;
+  --accent-ink: #141413;
+  --danger: #F27979;
+  --danger-bg: #361B1B;
+  --shadow-float: 0 12px 34px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.36);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  button:not(:disabled),
+  a[href],
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.checkerboard-bg {
+  background-image:
+    linear-gradient(45deg, var(--border-subtle) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--border-subtle) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--border-subtle) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--border-subtle) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.vitrine-dock-glass {
+  background-color: var(--bg-dock);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
