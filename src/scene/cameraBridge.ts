@@ -9,7 +9,7 @@ interface CameraBridgeHandle {
 let activeHandle: CameraBridgeHandle | null = null;
 
 export const DEFAULT_CAMERA_KEYFRAME: CameraKeyframe = {
-  position: [0, 0.8, 8.2],
+  position: [0, 0.6, 10.2],
   target: [0, 0, 0],
   fov: 42,
 };

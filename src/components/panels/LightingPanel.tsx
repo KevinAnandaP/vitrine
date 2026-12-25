@@ -19,6 +19,7 @@ const BG_SWATCHES = [
 
 export function LightingPanel() {
   const stage = useStudioStore((s) => s.stage);
+  const theme = useStudioStore((s) => s.theme);
   const updateStage = useStudioStore((s) => s.updateStage);
 
   return (
@@ -32,12 +33,22 @@ export function LightingPanel() {
               type="button"
               role="radio"
               aria-checked={active}
-              onClick={() =>
+              onClick={() => {
+                const autoLightReset =
+                  !opt.autoBg &&
+                  stage.lighting === 'dark-chrome' &&
+                  theme === 'light' &&
+                  stage.backgroundColor.toUpperCase() === '#141413'
+                    ? '#F4F3EE'
+                    : undefined;
                 updateStage({
                   lighting: opt.id,
-                  ...(opt.autoBg && !stage.transparentBg ? { backgroundColor: opt.autoBg } : {}),
-                })
-              }
+                  ...(!stage.transparentBg && opt.autoBg ? { backgroundColor: opt.autoBg } : {}),
+                  ...(!stage.transparentBg && autoLightReset
+                    ? { backgroundColor: autoLightReset }
+                    : {}),
+                });
+              }}
               className={`flex min-h-11 w-full items-center justify-between rounded-[var(--radius-control)] border px-3 py-2 text-left transition-colors ${
                 active
                   ? 'border-[var(--accent)] bg-[var(--bg-surface-muted)] text-[var(--ink-primary)]'
