@@ -1,9 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { AspectGuide } from './components/AspectGuide.tsx';
 import { FloatingDock } from './components/FloatingDock.tsx';
 import { PopoverHost } from './components/PopoverHost.tsx';
 import { TopBar } from './components/TopBar.tsx';
 import { VitrineCanvas } from './scene/VitrineCanvas.tsx';
+
+const ExportModal = lazy(() =>
+  import('./components/ExportModal.tsx').then((m) => ({ default: m.ExportModal })),
+);
 import {
   loadSettingsFromDb,
   loadSlidesFromDb,
@@ -127,9 +131,12 @@ export default function App() {
       <h1 className="sr-only">Vitrine 3D Showcase Studio</h1>
       <VitrineCanvas />
       <AspectGuide />
-      <TopBar />
+      <TopBar showExport />
       <PopoverHost />
       <FloatingDock />
+      <Suspense fallback={null}>
+        <ExportModal />
+      </Suspense>
     </main>
   );
 }
