@@ -1,15 +1,22 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { EmbedPlayer } from './components/EmbedPlayer.tsx';
 import { decodeShareState, extractShareHashFromUrl } from './engine/shareCodec.ts';
+import { RootRouter } from './RootRouter.tsx';
 import { useStudioStore } from './store/useStudioStore.ts';
-import type { SlideItem } from './types/studio.ts';
+import type { SlideItem, ToolId } from './types/studio.ts';
 import './styles/tokens.css';
-import App from './App.tsx';
 
-const params = new URLSearchParams(window.location.search);
-const isEmbedMode = params.get('embed') === '1';
+const VALID_TOOLS = new Set<ToolId>([
+  'slides',
+  'layout',
+  'frame',
+  'light',
+  'camera',
+  'audio',
+  'overlay',
+]);
 
+// Hydrate share hash state before React renders so studio and embed views open with exact shared settings.
 const hashToken = extractShareHashFromUrl(window.location.hash);
 if (hashToken) {
   const payload = decodeShareState(hashToken);
@@ -46,11 +53,18 @@ if (hashToken) {
   }
 }
 
+const initialToolParam = new URLSearchParams(window.location.search).get('tool') as ToolId | null;
+if (initialToolParam && VALID_TOOLS.has(initialToolParam)) {
+  useStudioStore.setState({ activeTool: initialToolParam });
+}
+
 const rootEl = document.getElementById('root');
 if (!rootEl) {
   throw new Error('Root element #root not found');
 }
 
 createRoot(rootEl).render(
-  <StrictMode>{isEmbedMode ? <EmbedPlayer /> : <App />}</StrictMode>,
+  <StrictMode>
+    <RootRouter />
+  </StrictMode>,
 );

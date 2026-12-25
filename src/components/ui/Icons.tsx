@@ -169,3 +169,20 @@ export function ChevronDownIcon({ className = 'h-3.5 w-3.5' }: IconProps) {
     </svg>
   );
 }
+
+export function MenuIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+    </svg>
+  );
+}
+
+export function BookIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="M3.5 4.5h5.5a1.5 1.5 0 0 1 1 1.4v10a1.5 1.5 0 0 0-1-1.4H3.5z" />
+      <path d="M16.5 4.5H11a1.5 1.5 0 0 0-1 1.4v10a1.5 1.5 0 0 1 1-1.4h5.5z" />
+    </svg>
+  );
+}

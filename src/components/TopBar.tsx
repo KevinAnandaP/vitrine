@@ -1,12 +1,13 @@
 import { useStudioStore } from '../store/useStudioStore.ts';
-import { MoonIcon, RedoIcon, SunIcon, UndoIcon } from './ui/Icons.tsx';
+import { BookIcon, MoonIcon, RedoIcon, SunIcon, UndoIcon } from './ui/Icons.tsx';
 
 interface TopBarProps {
   showShare?: boolean;
   showExport?: boolean;
+  onGoHome?: () => void;
 }
 
-export function TopBar({ showShare = false, showExport = false }: TopBarProps) {
+export function TopBar({ showShare = false, showExport = false, onGoHome }: TopBarProps) {
   const projectTitle = useStudioStore((s) => s.projectTitle);
   const theme = useStudioStore((s) => s.theme);
   const canUndo = useStudioStore((s) => s.past.length > 0);
@@ -21,9 +22,21 @@ export function TopBar({ showShare = false, showExport = false }: TopBarProps) {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-3 sm:px-5">
       <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 shadow-[var(--shadow-float)]">
-        <span className="text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
-          Vitrine
-        </span>
+        {onGoHome ? (
+          <button
+            type="button"
+            onClick={onGoHome}
+            title="Back to landing page and guide"
+            aria-label="Vitrine home and guide"
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] text-sm font-semibold tracking-tight text-[var(--ink-primary)] hover:text-[var(--accent)]"
+          >
+            <span>Vitrine</span>
+          </button>
+        ) : (
+          <span className="text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
+            Vitrine
+          </span>
+        )}
         <span className="hidden h-4 w-px bg-[var(--border-subtle)] sm:inline-block" aria-hidden="true" />
         <label htmlFor="project-title-input" className="sr-only">
           Project title
@@ -37,6 +50,17 @@ export function TopBar({ showShare = false, showExport = false }: TopBarProps) {
           placeholder="Untitled Showcase"
           className="hidden w-36 rounded-[var(--radius-sm)] bg-transparent px-1 py-0.5 text-xs font-medium text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] sm:inline-block md:w-44"
         />
+        {onGoHome && (
+          <button
+            type="button"
+            onClick={onGoHome}
+            aria-label="Open guide"
+            title="Guide"
+            className="hidden h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)] sm:inline-flex"
+          >
+            <BookIcon className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
 
       <div className="pointer-events-auto flex items-center gap-1 rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-float)]">
